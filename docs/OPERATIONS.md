@@ -6,11 +6,13 @@ Ce guide couvre ce qui n'est pas automatique : le premier amorçage, la déléga
 
 Les deux modules ont chacun un README détaillé : ne pas dupliquer ici.
 
+**Ordre du premier lancement** : (1) apply du bootstrap, (2) variables, secret, environnement et protection de branche dans GitHub, (3) premier `terraform apply` local de `infra/main` en deux phases, (4) délégation DNS, (5) seulement ensuite, fusion des PR dans l'ordre `feat/portfolio`, `feat/infra`, `feat/delivery`, `feat/launch`. Un déploiement lancé avant cela échoue sans dommage à l'étape de contrôle des variables (`Require repository variables`), avant tout accès à AWS.
+
 1. **Bootstrap** (identifiants administrateur, en local) : suivre [infra/bootstrap/README.md](../infra/bootstrap/README.md). Il crée le bucket d'état, le fournisseur OIDC GitHub et les trois rôles (`portfolio-deploy`, `portfolio-terraform-plan`, `portfolio-terraform-apply`).
 2. **Variables GitHub** (Settings, Secrets and variables, Actions) : copier les sorties du bootstrap dans `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN` et `TF_STATE_BUCKET`.
-3. **Environnement `production`** (Settings, Environments) : branche `master` uniquement et relecteurs obligatoires. Cette règle est une exigence de sécurité (voir le README du bootstrap).
+3. **Environnement `production`** (Settings, Environments) : branche `master` uniquement et relecteurs obligatoires. Seul le job `infra` (apply) passe par cet environnement et attend une approbation ; le job `site` n'en a pas, donc le contenu part en ligne automatiquement après la fusion sur `master` (le rôle de déploiement ne fait confiance qu'à `refs/heads/master`). Cette règle est une exigence de sécurité (voir le README du bootstrap).
 4. **Protection de `master`** : voir la section « Branch protection and delivery settings » du [README](../README.md).
-5. **Autres variables et secret** : `DOMAIN_NAME`, `SITE_BUCKET` (même valeur que la variable Terraform `site_bucket_name` et que la sortie `site_bucket`), `SITE_URL` (`https://<domaine>`), secret `BUDGET_EMAIL`. `DISTRIBUTION_ID` vient de l'étape 2 ci-dessous.
+5. **Autres variables et secret** : `DOMAIN_NAME`, `SITE_BUCKET` (même valeur que la variable Terraform `site_bucket_name` et que la sortie `site_bucket`), `SITE_URL` (`https://<domaine>`), secret `BUDGET_EMAIL`. `DISTRIBUTION_ID` vient de `terraform output distribution_id`, dans le bloc du premier apply ci-dessous.
 
 Aucune clé AWS n'est stockée dans GitHub.
 
@@ -29,6 +31,8 @@ terraform output name_servers
 terraform apply
 terraform output distribution_id    # -> variable GitHub DISTRIBUTION_ID
 ```
+
+`terraform.tfvars` local et les variables du dépôt GitHub doivent contenir les mêmes valeurs (par exemple `ANALYTICS_ORIGINS`), sinon le prochain apply de la CI écrase la valeur locale.
 
 L'apply peut aussi se faire depuis la CI (job `infra` de `deploy.yml`), mais le tout premier se fait en local avec des identifiants administrateur, à cause de la validation DNS.
 
@@ -62,7 +66,7 @@ Le site charge `https://cloud.umami.is/script.js` en `defer` uniquement si `PUBL
    ```
 
    `cloud.umami.is` sert le script (CSP `script-src`) et `gateway.umami.is` reçoit les mesures (`POST /api/send`, CSP `connect-src`). Le script envoie vers `gateway.umami.is` par défaut ; vérifié dans le script servi en novembre 2026, à revérifier si Umami change son hébergement. La CSP reste stricte : seules ces deux origines sont ajoutées, `infra/main/cdn.tf` n'est pas modifié. En local avec `terraform.tfvars` : `analytics_origins = ["https://cloud.umami.is", "https://gateway.umami.is"]`.
-4. Fusionner la PR ou relancer `deploy.yml` : le job `infra` applique la CSP (validation `production` demandée), puis le site est reconstruit avec le script.
+4. Fusionner la PR ou relancer `deploy.yml` : le job `infra` applique la CSP (seule étape qui demande la validation `production`), puis le site est reconstruit avec le script.
 5. Contrôler : en-tête `content-security-policy` de `https://<domaine>/fr/` contenant les deux origines, aucune erreur CSP dans la console, un hit visible dans Umami.
 
 Sans `ANALYTICS_ORIGINS` mais avec `PUBLIC_ANALYTICS_ID`, la CSP bloque le script : définir les deux variables ensemble.

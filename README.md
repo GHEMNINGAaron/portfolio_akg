@@ -84,7 +84,7 @@ Environment `production` (Settings, Environments):
 - Deployment branches and tags: "Selected branches and tags", `master` only;
 - Required reviewers: at least Aaron.
 
-This is a security requirement: the OIDC `sub` of an environment job does not carry the branch, so the branch restriction is enforced by the environment. The `infra` (apply) and `site` (deploy) jobs of `deploy.yml` both run in `production`.
+This is a security requirement: the OIDC `sub` of an environment job does not carry the branch, so the branch restriction is enforced by the environment. Only the `infra` (apply) job of `deploy.yml` runs in `production`, so only infra applies wait for approval. The `site` (deploy) job has no environment: its OIDC `sub` is `refs/heads/master`, and content deploys go live automatically after a merge on `master`.
 
 Repository variables: `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN`, `TF_STATE_BUCKET` (outputs of `infra/bootstrap`), `SITE_BUCKET` (same value as the Terraform variable `site_bucket_name` and the `site_bucket` output), `DISTRIBUTION_ID` (output of `infra/main`), `SITE_URL`, `DOMAIN_NAME`, and optionally `ANALYTICS_ORIGINS` (JSON list, default `[]`) and `PUBLIC_ANALYTICS_ID` (Umami website id). Repository secret: `BUDGET_EMAIL`. No AWS access key is stored anywhere: workflows use OIDC.
 

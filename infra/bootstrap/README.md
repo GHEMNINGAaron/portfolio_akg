@@ -8,7 +8,7 @@ Creates, once, the pieces every other stack depends on:
 
 | Role                        | Assumed by (OIDC `sub`)                                                                  | Can do                                                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `portfolio-deploy`          | `refs/heads/master` or environment `production`                                          | `s3:ListBucket`, `s3:PutObject`, `s3:DeleteObject` on the site bucket, `cloudfront:CreateInvalidation` |
+| `portfolio-deploy`          | `refs/heads/master`                                                                       | `s3:ListBucket`, `s3:PutObject`, `s3:DeleteObject` on the site bucket, `cloudfront:CreateInvalidation` |
 | `portfolio-terraform-plan`  | `pull_request`                                                                           | `ReadOnlyAccess`, read the state bucket (run `terraform plan -lock=false`)                             |
 | `portfolio-terraform-apply` | environment `production`                                                                 | site bucket, CloudFront, ACM (us-east-1), Route 53 zone and records of the domain, Budgets (no IAM write; state access limited to the `main/` prefix) |
 
@@ -60,7 +60,13 @@ security: the OIDC `sub` of an environment job (`environment:production`) does
 not carry the branch, so the branch is enforced by the environment itself.
 Settings, Environments, `production`: set "Deployment branches and tags" to
 "Selected branches and tags" with `master` only, and add required reviewers.
-Without this rule, any branch could deploy through the deploy and apply roles.
+Without this rule, any branch could deploy through the apply role. The deploy
+role is not tied to the environment: it trusts only the `refs/heads/master` sub,
+so content deploys need no approval (only infra applies do).
+
+The plan role has `ReadOnlyAccess`, so any same-repository pull request branch
+can read S3 objects, including the Terraform state. This is acceptable for a
+solo repository; fork pull requests never get credentials.
 
 ## Optional: move the bootstrap state into the bucket
 
