@@ -24,6 +24,10 @@ locals {
 
 resource "aws_s3_bucket" "state" {
   bucket = var.state_bucket_name
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "aws_s3_bucket_versioning" "state" {
@@ -267,13 +271,6 @@ data "aws_iam_policy_document" "plan_state" {
     resources = ["${local.state_bucket_arn}/*"]
   }
 
-  # S3 native locking (use_lockfile) writes and removes a `<key>.tflock` object.
-  # This is the only write the plan role gets.
-  statement {
-    sid       = "LockStateFile"
-    actions   = ["s3:PutObject", "s3:DeleteObject"]
-    resources = ["${local.state_bucket_arn}/*.tflock"]
-  }
 }
 
 resource "aws_iam_role_policy" "plan_state" {
@@ -302,7 +299,7 @@ data "aws_iam_policy_document" "apply" {
   statement {
     sid       = "StateObjects"
     actions   = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
-    resources = ["${local.state_bucket_arn}/*"]
+    resources = ["${local.state_bucket_arn}/main/*"]
   }
 
   statement {
@@ -363,6 +360,10 @@ data "aws_iam_policy_document" "apply" {
       "route53:ListResourceRecordSets",
       "route53:GetHostedZone",
       "route53:ListTagsForResource",
+      "route53:GetDNSSEC",
+      "route53:DeleteHostedZone",
+      "route53:ChangeTagsForResource",
+      "route53:UpdateHostedZoneComment",
     ]
     resources = ["arn:aws:route53:::hostedzone/*"]
   }
@@ -389,7 +390,7 @@ data "aws_iam_policy_document" "apply" {
   # These calls do not support resource-level permissions.
   statement {
     sid       = "DnsLookup"
-    actions   = ["route53:ListHostedZones", "route53:ListHostedZonesByName"]
+    actions   = ["route53:CreateHostedZone", "route53:ListHostedZones", "route53:ListHostedZonesByName"]
     resources = ["*"]
   }
 
@@ -400,46 +401,8 @@ data "aws_iam_policy_document" "apply" {
     resources = ["arn:aws:budgets::${local.account_id}:budget/*"]
   }
 
-  statement {
-    sid = "IamPortfolioRoles"
-    actions = [
-      "iam:CreateRole",
-      "iam:DeleteRole",
-      "iam:GetRole",
-      "iam:UpdateRole",
-      "iam:UpdateAssumeRolePolicy",
-      "iam:TagRole",
-      "iam:UntagRole",
-      "iam:PutRolePolicy",
-      "iam:GetRolePolicy",
-      "iam:DeleteRolePolicy",
-      "iam:ListRolePolicies",
-      "iam:AttachRolePolicy",
-      "iam:DetachRolePolicy",
-      "iam:ListAttachedRolePolicies",
-      "iam:ListInstanceProfilesForRole",
-    ]
-    resources = ["arn:aws:iam::${local.account_id}:role/portfolio-*"]
-  }
-
-  statement {
-    sid = "IamPortfolioPolicies"
-    actions = [
-      "iam:CreatePolicy",
-      "iam:CreatePolicyVersion",
-      "iam:DeletePolicy",
-      "iam:DeletePolicyVersion",
-      "iam:GetPolicy",
-      "iam:GetPolicyVersion",
-      "iam:ListPolicyVersions",
-      "iam:TagPolicy",
-      "iam:UntagPolicy",
-    ]
-    resources = ["arn:aws:iam::${local.account_id}:policy/portfolio-*"]
-  }
-
-  # Privilege-escalation guard: infra/main may manage other portfolio-* roles
-  # but never the three roles created here (including this one).
+  # Defense in depth: infra/main creates no IAM resources; even if IAM read or
+  # write grants are added later, the three roles created here stay untouchable.
   statement {
     sid    = "DenyBootstrapRoleChanges"
     effect = "Deny"

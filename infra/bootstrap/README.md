@@ -9,8 +9,8 @@ Creates, once, the pieces every other stack depends on:
 | Role                        | Assumed by (OIDC `sub`)                                                                  | Can do                                                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `portfolio-deploy`          | `refs/heads/master` or environment `production`                                          | `s3:ListBucket`, `s3:PutObject`, `s3:DeleteObject` on the site bucket, `cloudfront:CreateInvalidation` |
-| `portfolio-terraform-plan`  | `pull_request`                                                                           | `ReadOnlyAccess`, read the state bucket, create/delete the `*.tflock` lock object only                 |
-| `portfolio-terraform-apply` | environment `production`                                                                 | site bucket, CloudFront, ACM (us-east-1), Route 53 records of the domain, Budgets, IAM on `portfolio-*` |
+| `portfolio-terraform-plan`  | `pull_request`                                                                           | `ReadOnlyAccess`, read the state bucket (run `terraform plan -lock=false`)                             |
+| `portfolio-terraform-apply` | environment `production`                                                                 | site bucket, CloudFront, ACM (us-east-1), Route 53 zone and records of the domain, Budgets (no IAM write; state access limited to the `main/` prefix) |
 
 The apply role cannot modify the three roles above (explicit deny), so it cannot widen its own permissions.
 
@@ -20,7 +20,7 @@ The state bucket is created by this module, so it cannot hold its own state
 before it exists. The bootstrap state stays on the admin's machine
 (`terraform.tfstate`, git-ignored). Back it up, or migrate it once the bucket
 exists (below). Everything else (`infra/main`) uses the bucket as its backend,
-with S3 native locking (`use_lockfile = true`), so no DynamoDB table is needed.
+with S3 native locking (`use_lockfile = true`) under the key prefix `main/`, so no DynamoDB table is needed. Plans on pull requests run with `-lock=false`.
 
 ## Run it
 
@@ -55,8 +55,12 @@ In the GitHub repository, Settings, Secrets and variables, Actions, Variables:
 | `apply_role_arn`  | `AWS_APPLY_ROLE_ARN`       |
 | `state_bucket`    | `TF_STATE_BUCKET`          |
 
-Also create the GitHub environment `production` (with required reviewers): the
-deploy and apply roles trust it.
+Also create the GitHub environment `production`. This step is required for
+security: the OIDC `sub` of an environment job (`environment:production`) does
+not carry the branch, so the branch is enforced by the environment itself.
+Settings, Environments, `production`: set "Deployment branches and tags" to
+"Selected branches and tags" with `master` only, and add required reviewers.
+Without this rule, any branch could deploy through the deploy and apply roles.
 
 ## Optional: move the bootstrap state into the bucket
 
