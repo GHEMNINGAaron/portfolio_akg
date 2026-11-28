@@ -1,0 +1,62 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+import Button from './Button.astro';
+
+interface Props {
+  lang: Lang;
+  cvHref: string;
+}
+const { lang, cvHref } = Astro.props;
+const t = useTranslations(lang);
+const titleLines = t('ctaBand.title').split('\n');
+---
+
+<section class="cta-band">
+  <div class="in">
+    <h2 class="display-xl">
+      {titleLines.map((line, i) => (
+        <Fragment>
+          {i > 0 && <br />}
+          {line}
+        </Fragment>
+      ))}
+    </h2>
+    <div class="ctas">
+      <Button variant="primary" href={`/${lang}/contact/`}>
+        {t('ctaBand.talk')}
+      </Button>
+      <Button href={cvHref} arrow="down" download>
+        {t('ctaBand.cv')}
+      </Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    --btn-ink: var(--deep);
+    --btn-paper: var(--signal);
+    --btn-shadow: var(--deep);
+    padding-block: clamp(40px, 7cqi, 80px);
+    background: var(--signal);
+    color: var(--deep);
+  }
+  .in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-5);
+  }
+  h2 {
+    margin: 0;
+    font-size: clamp(36px, 6.5cqi, 84px);
+    line-height: 0.86;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+</style>

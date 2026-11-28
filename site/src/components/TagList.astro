@@ -1,0 +1,43 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+import { slugifyTag } from '../lib/tags';
+import Tag from './Tag.astro';
+
+interface Props {
+  lang: Lang;
+  tags: string[];
+}
+const { lang, tags } = Astro.props;
+const t = useTranslations(lang);
+const links = tags.flatMap((tag) => {
+  const slug = slugifyTag(tag);
+  return slug ? [{ tag, href: `/${lang}/blog/tags/${slug}/` }] : [];
+});
+---
+
+{links.length > 0 && (
+  <ul class="tags" aria-label={t('blog.tags')}>
+    {links.map(({ tag, href }) => (
+      <li>
+        <Tag href={href}>{tag}</Tag>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Above the stretched post link so each tag stays clickable. */
+  li {
+    position: relative;
+    z-index: 1;
+  }
+</style>

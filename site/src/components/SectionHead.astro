@@ -1,0 +1,68 @@
+---
+interface Props {
+  kicker: string;
+  /** Heading text; a newline forces a line break. */
+  title: string;
+  id: string;
+  linkHref?: string;
+  linkLabel?: string;
+}
+const { kicker, title, id, linkHref, linkLabel } = Astro.props;
+const lines = title.split('\n');
+---
+
+<div class="sec-head">
+  <div>
+    <p class="kicker">{kicker}</p>
+    <h2 id={id} class="display-l">
+      {lines.map((line, i) => (
+        <Fragment>
+          {i > 0 && <br />}
+          {line}
+        </Fragment>
+      ))}
+    </h2>
+  </div>
+  {linkHref && linkLabel && (
+    <a class="link" href={linkHref}>
+      {linkLabel}
+    </a>
+  )}
+</div>
+
+<style>
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--s-5);
+    margin-bottom: var(--s-7);
+  }
+  .kicker {
+    margin: 0 0 var(--s-2);
+  }
+  :global(.sec.pine) .kicker {
+    color: var(--pine-ink);
+  }
+  h2 {
+    margin: 0;
+  }
+  .link {
+    padding-bottom: 2px;
+    background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 100% / 0 2px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background-size 0.25s var(--ease);
+  }
+  .link::after {
+    content: ' →' / '';
+  }
+  .link:hover,
+  .link:focus-visible {
+    background-size: 100% 2px;
+  }
+</style>

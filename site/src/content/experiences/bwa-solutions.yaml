@@ -1,0 +1,22 @@
+company: BWA Solutions
+role:
+  fr: Software Engineer & DevOps
+  en: Software Engineer & DevOps
+start: 2025-05-01
+end: 2026-09-30
+summary:
+  fr: Startup SaaS de pige automobile, plus de 100 000 utilisateurs actifs en production. Développement de modules métier de bout en bout et pipeline CI/CD.
+  en: Automotive listings-monitoring SaaS start-up with over 100,000 active users in production. End-to-end delivery of business modules and ownership of the CI/CD pipeline.
+highlights:
+  - fr: 'Conçu et livré plusieurs modules métier de bout en bout (React, Node.js, PostgreSQL) : gestion des mandats, statistiques commerciales, notifications temps réel.'
+    en: Designed and delivered several business modules end to end (React, Node.js, PostgreSQL), including mandate management, sales statistics and real-time notifications.
+  - fr: Développé une interface d'onboarding client autonome, réduisant de 70 % la charge du support et ramenant l'activation de plusieurs jours à quelques heures.
+    en: Built a self-service client onboarding interface, cutting support workload by 70% and reducing activation from several days to a few hours.
+  - fr: Conçu une synchronisation SaaS - CRM via webhooks et API REST, supprimant les incohérences de données et plusieurs heures de saisie manuelle par semaine.
+    en: Designed a SaaS-to-CRM synchronisation (webhooks and REST API) that removed data inconsistencies and several hours of manual entry each week.
+  - fr: Structuré l'architecture multi-tenant avec des schémas Zod mutualisés, 15 feature flags, 27 domaines métier et un contrôle d'accès par rôles.
+    en: Structured the multi-tenant architecture with shared Zod schemas, 15 feature flags, 27 business domains and role-based access control.
+  - fr: Mis en place et maintenu un pipeline CI/CD GitHub Actions (lint, tests de non-régression, build, déploiement progressif) avec TDD et code review par Pull Requests.
+    en: Set up and maintained a GitHub Actions CI/CD pipeline (lint, regression tests, build, progressive deployment) with TDD and pull-request code review.
+stack: [React, Node.js, PostgreSQL, Zod, GitHub Actions]
+order: 1

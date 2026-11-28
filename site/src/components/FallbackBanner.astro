@@ -1,0 +1,41 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  /** Language the visitor asked for: the banner is written in it. */
+  lang: Lang;
+  /** Language of the article actually shown, displayed as the badge. */
+  shownLang: Lang;
+}
+const { lang, shownLang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<p class="banner" role="note" lang={lang}>
+  <b aria-hidden="true">{shownLang.toUpperCase()}</b>
+  <span>{t('blog.onlyIn')}</span>
+</p>
+
+<style>
+  .banner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--s-3);
+    margin: 0 0 var(--s-6);
+    padding: 12px 14px;
+    border: 1px solid var(--signal);
+    background: color-mix(in srgb, var(--signal) 14%, var(--surface));
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  b {
+    padding-top: 2px;
+    color: var(--signal-ink);
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+</style>

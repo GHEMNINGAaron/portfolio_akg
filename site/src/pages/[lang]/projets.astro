@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { LANGS, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const projects = (await getCollection('projects')).sort(
+  (a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity),
+);
+---
+
+<BaseLayout
+  title={`${t('nav.projects')} | ${t('site.name')}`}
+  description={t('projects.description')}
+  lang={lang}
+>
+  <PageHead
+    kicker={t('page.kicker.projects')}
+    title={t('nav.projects')}
+    lede={t('projects.lede')}
+  />
+  <div class="projects">
+    {projects.map((project) => (
+      <ProjectCard lang={lang} project={project.data} headingLevel={2} dark />
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: var(--s-5);
+    padding-block: var(--s-7) var(--s-9);
+  }
+</style>

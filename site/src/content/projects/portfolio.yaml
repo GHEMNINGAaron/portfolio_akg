@@ -1,0 +1,20 @@
+name: Portfolio
+period:
+  fr: '2026'
+  en: '2026'
+role:
+  fr: Projet personnel
+  en: Personal project
+summary:
+  fr: 'Ce site : portfolio bilingue statique, hébergé sur AWS et déployé automatiquement.'
+  en: This site, a static bilingual portfolio hosted on AWS and deployed automatically.
+highlights:
+  - fr: Site statique Astro hébergé sur S3 derrière CloudFront, entièrement décrit avec Terraform.
+    en: Static Astro site hosted on S3 behind CloudFront, fully described with Terraform.
+  - fr: Déploiement par GitHub Actions authentifié en OIDC, sans aucune clé AWS stockée.
+    en: Deployed by GitHub Actions authenticated through OIDC, with no AWS keys stored.
+stack: [Astro, AWS S3, CloudFront, Terraform, GitHub Actions]
+links:
+  github: https://github.com/GHEMNINGAaron/portfolio_akg
+featured: true
+order: 2

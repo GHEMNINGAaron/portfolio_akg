@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CertBadge from '../../components/CertBadge.astro';
+import PageHead from '../../components/PageHead.astro';
+import { LANGS, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const certifications = (await getCollection('certifications')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+---
+
+<BaseLayout
+  title={`${t('nav.certifications')} | ${t('site.name')}`}
+  description={t('certifications.description')}
+  lang={lang}
+>
+  <PageHead
+    kicker={t('page.kicker.certifications')}
+    title={t('nav.certifications')}
+    lede={t('certifications.lede')}
+  />
+  <div class="grid-2 certs">
+    {certifications.map((c) => (
+      <CertBadge lang={lang} certification={c.data} />
+    ))}
+    <CertBadge lang={lang} />
+  </div>
+</BaseLayout>
+
+<style>
+  .certs {
+    padding-block: var(--s-7) var(--s-9);
+  }
+</style>

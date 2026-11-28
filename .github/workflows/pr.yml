@@ -1,0 +1,61 @@
+name: PR checks
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm lint:md
+      - run: pnpm check
+      - run: pnpm check:content
+      - run: pnpm test
+      - run: pnpm build
+      # The production build must not contain test fixtures (only-en, draft).
+      - name: Check no fixture content in dist
+        run: test ! -e dist/fr/blog/only-en && test ! -e dist/en/blog/only-en && test ! -e dist/fr/blog/brouillon && test ! -e dist/en/blog/brouillon
+      - name: Lighthouse CI
+        run: pnpm dlx @lhci/cli@0.15.x autorun
+      # Internal links and anchors in the built site must resolve.
+      # /cv/ is excluded until phone-free PDFs are added to site/public/cv/ (they are not committed: both CVs print the phone number).
+      - name: Check internal links (lychee, offline)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --include-fragments --root-dir ${{ github.workspace }}/site/dist --exclude '/cv/' 'site/dist/**/*.html'
+          fail: true
+      # External links only warn: a third-party outage must not block a pull request.
+      - name: Check external links (lychee, warning only)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --scheme https --exclude '/cv/' 'site/dist/**/*.html'
+          fail: false
+      # Last: the e2e web server rebuilds dist with test fixtures.
+      - run: pnpm exec playwright install --with-deps chromium
+        if: ${{ !cancelled() }}
+      - run: pnpm test:e2e
+        if: ${{ !cancelled() }}

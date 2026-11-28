@@ -1,0 +1,19 @@
+name: Event Manager
+period:
+  fr: Février 2025
+  en: February 2025
+role:
+  fr: Projet personnel
+  en: Personal project
+summary:
+  fr: Application fullstack de gestion d'événements, en monorepo.
+  en: Full-stack event management application in a monorepo.
+highlights:
+  - fr: Conçu et développé l'application (Angular, Spring Boot 3, PostgreSQL) avec authentification JWT (inscription, connexion, routes protégées) et rôles créateur et participant.
+    en: Designed and built the application (Angular, Spring Boot 3, PostgreSQL) with JWT authentication (registration, login, protected routes) and creator and participant roles.
+  - fr: Conteneurisé la base de données avec Docker Compose (PostgreSQL) pour un setup reproductible, indépendant de la machine.
+    en: Containerised the database with Docker Compose (PostgreSQL) for a reproducible, machine-independent setup.
+stack: [Angular, Spring Boot, PostgreSQL, JWT, Docker Compose]
+links: {}
+featured: false
+order: 3

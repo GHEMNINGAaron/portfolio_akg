@@ -1,0 +1,133 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/Button.astro';
+import PageHead from '../../components/PageHead.astro';
+import Timeline, { type TimelineItem } from '../../components/Timeline.astro';
+import { LANGS, type Lang } from '../../i18n/config';
+import { localize, useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const profile = await getEntry('profile', 'main');
+if (!profile) throw new Error('Missing profile entry "main"');
+const experiences: TimelineItem[] = (await getCollection('experiences'))
+  .sort((a, b) => b.data.start.getTime() - a.data.start.getTime())
+  .map(({ data }) => ({
+    kind: 'experience',
+    title: localize(data.role, lang),
+    subtitle: data.location ? `${data.company} · ${data.location}` : data.company,
+    start: data.start,
+    end: data.end,
+    summary: localize(data.summary, lang),
+    highlights: data.highlights.map((h) => localize(h, lang)),
+    stack: data.stack,
+  }));
+const education: TimelineItem[] = (await getCollection('education'))
+  .sort((a, b) => (b.data.end?.getTime() ?? 0) - (a.data.end?.getTime() ?? 0))
+  .map(({ data }) => ({
+    kind: 'education',
+    title: localize(data.degree, lang),
+    subtitle: data.school,
+    start: data.start,
+    end: data.end,
+  }));
+---
+
+<BaseLayout
+  title={`${t('nav.journey')} | ${t('site.name')}`}
+  description={t('journey.description')}
+  lang={lang}
+>
+  <PageHead kicker={t('page.kicker.journey')} title={t('nav.journey')} lede={t('journey.lede')} />
+  <div class="log-wrap">
+    <div class="legend">
+      <ul aria-label={t('journey.legendLabel')}>
+        <li>
+          <i class="n" aria-hidden="true"></i>
+          {t('journey.legendNow')}
+        </li>
+        <li>
+          <i aria-hidden="true"></i>
+          {t('journey.legendExperience')}
+        </li>
+        <li>
+          <i class="d" aria-hidden="true"></i>
+          {t('journey.legendEducation')}
+        </li>
+      </ul>
+      <Button href={profile.data.cv[lang]} arrow="down" download>
+        {t('cta.downloadCv')}
+      </Button>
+    </div>
+    <Timeline lang={lang} items={[...experiences, ...education]} />
+  </div>
+</BaseLayout>
+
+<style>
+  .log-wrap {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: var(--s-7);
+    padding-block: var(--s-8);
+  }
+  .legend {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-4);
+    align-self: start;
+    position: sticky;
+    top: 20px;
+  }
+  .legend ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    margin: 0;
+    padding: 0;
+    color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    list-style: none;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+  }
+  i.d {
+    border-style: dashed;
+    border-color: var(--muted);
+  }
+  i.n {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+  @container (max-width: 860px) {
+    .log-wrap {
+      grid-template-columns: 1fr;
+      gap: var(--s-6);
+      padding-block: var(--s-7);
+    }
+    .legend {
+      position: static;
+    }
+    .legend ul {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: var(--s-3) var(--s-5);
+    }
+  }
+</style>

@@ -1,0 +1,35 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactLinks from '../../components/ContactLinks.astro';
+import PageHead from '../../components/PageHead.astro';
+import { LANGS, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const profile = await getEntry('profile', 'main');
+if (!profile) throw new Error('Missing profile entry "main"');
+---
+
+<BaseLayout
+  title={`${t('nav.contact')} | ${t('site.name')}`}
+  description={t('contact.description')}
+  lang={lang}
+>
+  <PageHead kicker={t('page.kicker.contact')} title={t('nav.contact')} lede={t('contact.lede')} />
+  <div class="contact">
+    <ContactLinks lang={lang} links={profile.data.links} />
+  </div>
+</BaseLayout>
+
+<style>
+  .contact {
+    max-width: 860px;
+    padding-block: var(--s-8) var(--s-9);
+  }
+</style>

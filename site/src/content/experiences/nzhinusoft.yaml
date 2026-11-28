@@ -1,0 +1,20 @@
+company: Nzhinusoft
+role:
+  fr: Software Engineer & DevOps (freelance)
+  en: Software Engineer & DevOps (freelance)
+start: 2024-05-01
+end: 2024-12-31
+summary:
+  fr: Conception d'un produit de bout en bout, de la vision produit à l'infrastructure AWS de production et au pipeline de déploiement.
+  en: End-to-end product delivery, from product vision to the production AWS infrastructure and deployment pipeline.
+highlights:
+  - fr: Contribué à la vision produit avec des Vision Boards et des Personas pour identifier les besoins et usages cibles.
+    en: Helped shape the product vision with Vision Boards and Personas to identify target needs and usage.
+  - fr: Implémenté les fonctionnalités en Clean Architecture et DDD (Python, FastAPI, PostgreSQL, React), en TDD.
+    en: Implemented features using Clean Architecture and DDD (Python, FastAPI, PostgreSQL, React), driven by TDD.
+  - fr: "Déployé l'infrastructure AWS de production : conteneurs Docker sur ECS Fargate, images dans ECR, RDS PostgreSQL, frontend React sur S3 + CloudFront, rôles IAM et logs et métriques dans CloudWatch."
+    en: Deployed the production AWS infrastructure, with Docker containers on ECS Fargate, images in ECR, RDS PostgreSQL, a React frontend on S3 + CloudFront, IAM roles, and logs and metrics in CloudWatch.
+  - fr: 'Mis en place un pipeline CI/CD (GitHub Actions + Docker) : build, push vers ECR et déploiement sur ECS Fargate, sans intervention manuelle.'
+    en: Built a CI/CD pipeline (GitHub Actions + Docker) covering build, push to ECR and ECS Fargate deployment with zero manual steps.
+stack: [Python, FastAPI, PostgreSQL, React, Docker, AWS ECS Fargate, GitHub Actions]
+order: 2

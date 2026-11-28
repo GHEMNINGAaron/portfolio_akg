@@ -1,0 +1,68 @@
+/* Code blocks of articles: Shiki output wrapped by src/lib/code-block.ts, copy button added by CopyCode.
+ * Always dark (as in the mockup): token colors come from the github-dark half of the Shiki dual theme. */
+.s-code {
+  --code-ink: var(--deep-ink);
+  --code-muted: color-mix(in srgb, var(--deep-ink) 70%, transparent);
+  --code-rule: color-mix(in srgb, var(--deep-ink) 18%, transparent);
+  min-width: 0;
+  margin: var(--s-5) 0;
+  overflow: hidden;
+  border-radius: var(--r-2);
+  background: var(--deep);
+  color: var(--code-ink);
+}
+
+.s-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 38px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--code-rule);
+  color: var(--code-muted);
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.s-code-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.s-code pre.astro-code {
+  margin: 0;
+  padding: 14px;
+  overflow-x: auto;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--code-ink) !important;
+  font-family: var(--f-mono);
+  font-size: clamp(12.5px, 1.4cqi, 13px);
+  line-height: 1.75;
+}
+
+.s-code pre.astro-code span {
+  color: var(--shiki-dark, var(--code-ink)) !important;
+}
+
+/* github-dark comments (#6A737D) are under 4.5:1 on the code surface: use the muted code color. */
+.s-code pre.astro-code span[style*='#6A737D' i] {
+  color: var(--code-muted) !important;
+}
+
+.copy-code {
+  padding: 3px 8px;
+  border: 1px solid var(--code-rule);
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--code-ink);
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.copy-code:hover {
+  border-color: var(--code-ink);
+}

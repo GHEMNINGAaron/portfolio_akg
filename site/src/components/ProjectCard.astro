@@ -1,0 +1,195 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Lang } from '../i18n/config';
+import { localize, useTranslations } from '../i18n/utils';
+import Tag from './Tag.astro';
+
+interface Props {
+  lang: Lang;
+  project: CollectionEntry<'projects'>['data'];
+  /** Dark card, meant for the pine section. */
+  dark?: boolean;
+  /** Heading level of the project name, so a page never skips a level. */
+  headingLevel?: 2 | 3 | 4;
+  showHighlights?: boolean;
+}
+const { lang, project, dark = false, headingLevel = 3, showHighlights = true } = Astro.props;
+const t = useTranslations(lang);
+const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+const terminalLines = project.terminal?.split('\n') ?? [];
+---
+
+<article class:list={['card', { dark }]}>
+  <p class="k">
+    <span>{localize(project.role, lang)}</span>
+    <span>{localize(project.period, lang)}</span>
+  </p>
+  <Heading class="display-m">{project.name}</Heading>
+  <p class="summary">{localize(project.summary, lang)}</p>
+  {showHighlights && project.highlights.length > 0 && (
+    <ul class="highlights">
+      {project.highlights.map((h) => (
+        <li>{localize(h, lang)}</li>
+      ))}
+    </ul>
+  )}
+  {terminalLines.length > 0 && <pre
+    class="shot"
+    aria-hidden="true"
+  >{terminalLines.map((line, i) => (
+      <Fragment>
+        {i > 0 && '\n'}
+        {line.startsWith('$') ? line : <b>{line}</b>}
+      </Fragment>
+    ))}</pre>}
+  {project.stack.length > 0 && (
+    <ul class="tags" aria-label={t('projects.stack')}>
+      {project.stack.map((item) => (
+        <li>
+          <Tag>{item}</Tag>
+        </li>
+      ))}
+    </ul>
+  )}
+  {(project.links.github || project.links.demo) && (
+    <p class="go">
+      {project.links.github && (
+        <a href={project.links.github} rel="noopener">
+          {t('projects.github')}
+        </a>
+      )}
+      {project.links.demo && (
+        <a href={project.links.demo} rel="noopener">
+          {t('projects.demo')}
+        </a>
+      )}
+    </p>
+  )}
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    min-width: 0;
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition:
+      transform 0.2s var(--ease),
+      border-color 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--ink);
+    box-shadow: 0 3px 0 var(--signal);
+  }
+  .k {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-3);
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-size: 30px;
+  }
+  .summary {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .highlights {
+    margin: 0;
+    padding-left: 1.1em;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-4);
+    margin: auto 0 0;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .go a {
+    text-decoration: none;
+  }
+  .go a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
+  }
+  .go a::after {
+    content: ' ↗' / '';
+  }
+  .shot {
+    margin: var(--s-3) 0 0;
+    padding: 12px 14px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    line-height: 1.7;
+  }
+  .shot b {
+    color: var(--ok);
+    font-weight: 500;
+  }
+
+  /* Dark variant */
+  .dark {
+    --tag-bg: transparent;
+    --tag-fg: var(--deep-ink);
+    --tag-line: color-mix(in srgb, var(--deep-ink) 25%, transparent);
+    gap: var(--s-4);
+    padding: clamp(20px, 3cqi, 32px);
+    border: 0;
+    background: var(--deep);
+    color: var(--deep-ink);
+  }
+  .dark:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 6px 6px 0 var(--signal);
+  }
+  .dark .k {
+    color: color-mix(in srgb, var(--deep-ink) 60%, transparent);
+  }
+  .dark .summary,
+  .dark .highlights {
+    color: color-mix(in srgb, var(--deep-ink) 80%, transparent);
+    font-size: 16px;
+  }
+  .dark .go {
+    color: var(--signal);
+  }
+  .dark .shot {
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--deep-ink) 6%, transparent);
+    color: color-mix(in srgb, var(--deep-ink) 75%, transparent);
+  }
+  .dark .shot b {
+    color: var(--signal);
+  }
+</style>

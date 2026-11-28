@@ -1,0 +1,58 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const t = useTranslations(Astro.props.lang);
+---
+
+<!-- Progressive enhancement: without JS the code blocks keep their header but have no copy button. -->
+<div
+  hidden
+  data-copy-code
+  data-label={t('code.copy')}
+  data-aria-label={t('code.copyLabel')}
+  data-copied={t('code.copied')}
+></div>
+<!-- Live region rendered by the server so assistive technology already tracks it when the text changes. -->
+<span class="sr-only" role="status" data-copy-status></span>
+
+<script>
+  const config = document.querySelector<HTMLElement>('[data-copy-code]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  const label = config?.dataset.label ?? '';
+  const ariaLabel = config?.dataset.ariaLabel ?? label;
+  const copied = config?.dataset.copied ?? label;
+
+  if (config && status && navigator.clipboard) {
+    for (const block of document.querySelectorAll<HTMLElement>('article .s-code')) {
+      const head = block.querySelector('.s-code-head');
+      const code = block.querySelector('pre');
+      if (!head || !code) continue;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-code';
+      button.textContent = label;
+      button.setAttribute('aria-label', ariaLabel);
+      let timer: number | undefined;
+      button.addEventListener('click', async () => {
+        const text = (code.querySelector('code') ?? code).textContent ?? '';
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          return;
+        }
+        button.textContent = copied;
+        status.textContent = copied;
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          button.textContent = label;
+          status.textContent = '';
+        }, 2000);
+      });
+      head.append(button);
+    }
+  }
+</script>

@@ -1,0 +1,8 @@
+{
+  "company": "Acme",
+  "role": { "fr": "Développeur", "en": "Developer" },
+  "start": "2025-05-01",
+  "summary": { "fr": "Résumé", "en": "Summary" },
+  "highlights": [{ "fr": "Point", "en": "Point" }],
+  "stack": ["TypeScript"]
+}

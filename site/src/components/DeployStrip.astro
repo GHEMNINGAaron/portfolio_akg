@@ -1,0 +1,119 @@
+---
+import type { Lang } from '../i18n/config';
+import { localize, useTranslations } from '../i18n/utils';
+import { formatDuration } from '../lib/format-duration';
+import deploy from '../data/last-deploy.json';
+import StatusPill from './StatusPill.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const summary = [
+  formatDuration(deploy.totalSec),
+  deploy.lighthouse !== null ? `${t('deploy.lighthouse')} ${deploy.lighthouse}` : undefined,
+]
+  .filter(Boolean)
+  .join(' · ');
+---
+
+<section class="in strip-wrap">
+  <div class="strip">
+    <header>
+      <span>{t('deploy.title')}</span>
+      <StatusPill status="ok">{t('deploy.ok')}</StatusPill>
+      <b>{deploy.sha}</b>
+      <span>{summary}</span>
+    </header>
+    <ol aria-label={t('deploy.steps')}>
+      {deploy.steps.map((step) => (
+        <li>
+          <span class="ic" aria-hidden="true"></span>
+          <span class="t">{localize(step.label, lang)}</span>
+          <time datetime={`PT${step.sec}S`}>{formatDuration(step.sec)}</time>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .strip-wrap {
+    padding-bottom: clamp(40px, 6cqi, 72px);
+  }
+  .strip {
+    border-block: 2px solid var(--ink);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    min-width: 0;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+  }
+  header b {
+    margin-right: auto;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  ol {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 14px;
+    border-right: 1px solid var(--line);
+  }
+  li:last-child {
+    border-right: 0;
+  }
+  .ic {
+    display: grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--ok);
+    border-radius: 50%;
+    background: var(--ok);
+    color: var(--surface);
+    font-size: 9px;
+  }
+  .ic::after {
+    content: '✓' / '';
+  }
+  .t {
+    color: var(--ink);
+  }
+  time {
+    color: var(--muted);
+  }
+  @container (max-width: 860px) {
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    li {
+      border-bottom: 1px solid var(--line);
+    }
+  }
+  @container (max-width: 560px) {
+    ol {
+      grid-template-columns: 1fr;
+    }
+    li {
+      border-right: 0;
+    }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+import '../styles/global.css';
+import anybodyUrl from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
+import instrumentSansUrl from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import { LANGS, type Lang } from '../i18n/config';
+import { getAlternatePath } from '../i18n/utils';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Seo from '../components/Seo.astro';
+import SkipLink from '../components/SkipLink.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  alternates?: Partial<Record<Lang, string>>;
+  /** hreflang targets for search engines; defaults to `alternates` (the visible language switch). */
+  hreflangs?: Partial<Record<Lang, string>>;
+  /** Pass `null` to emit no canonical URL (404). */
+  canonical?: string | null;
+  /** Language of the content actually shown, when it differs from `lang` (fallback article). */
+  contentLang?: Lang;
+  noindex?: boolean;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  /** Full-bleed page: sections handle their own gutters instead of `main` being a padded column. */
+  bleed?: boolean;
+}
+const {
+  title,
+  description,
+  lang,
+  alternates = Object.fromEntries(
+    LANGS.map((code) => [code, getAlternatePath(Astro.url.pathname, code)]),
+  ),
+  hreflangs = alternates,
+  canonical = alternates[lang] ?? getAlternatePath(Astro.url.pathname, lang),
+  contentLang = lang,
+  noindex = false,
+  ogImage = '/og-default.png',
+  ogType = 'website',
+  bleed = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={anybodyUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={instrumentSansUrl} as="font" type="font/woff2" crossorigin />
+    <Seo
+      title={title}
+      description={description}
+      lang={lang}
+      hreflangs={hreflangs}
+      canonical={canonical}
+      contentLang={contentLang}
+      noindex={noindex}
+      ogImage={ogImage}
+      ogType={ogType}
+    />
+  </head>
+  <body>
+    <SkipLink lang={lang} />
+    <div class="site">
+      <Header lang={lang} alternates={alternates} />
+      <main id="main" class:list={{ in: !bleed }} tabindex="-1">
+        <slot />
+      </main>
+      <Footer lang={lang} />
+    </div>
+  </body>
+</html>

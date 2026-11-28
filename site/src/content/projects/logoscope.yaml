@@ -1,0 +1,21 @@
+name: LogoScope
+period:
+  fr: Septembre 2025 – Avril 2026
+  en: September 2025 – April 2026
+role:
+  fr: Assistant Product Owner & développeur (équipe de 5)
+  en: Assistant Product Owner & developer (team of 5)
+summary:
+  fr: Solution Big Data & ML commanditée par Outscale (3DS) pour reconstruire l'architecture d'un système cloud à partir de ses logs.
+  en: Big Data & ML solution sponsored by Outscale (3DS) that reconstructs the architecture of a cloud system from its logs.
+highlights:
+  - fr: Conçu un pipeline de data engineering (ingestion Kafka, traitement distribué Spark, stockage Elasticsearch), fondement technique comparable à une migration vers un data lake.
+    en: Designed a data engineering pipeline (Kafka ingestion, distributed Spark processing, Elasticsearch storage), a foundation comparable to a data lake migration.
+  - fr: Implémenté des algorithmes de Machine Learning (clustering, détection d'anomalies sur séries temporelles) pour repérer goulets d'étranglement et incidents.
+    en: Implemented machine learning algorithms (clustering, time-series anomaly detection) to spot bottlenecks and incidents automatically.
+  - fr: Coordonné le backlog en SCRUM (sprints de 2 semaines, Jira) et validé la solution par stress tests JMeter et visualisation Grafana.
+    en: Coordinated the backlog in SCRUM (2-week sprints, Jira) and validated the solution with JMeter stress tests and Grafana dashboards.
+stack: [Kafka, Apache Spark, Elasticsearch, Python, Grafana, JMeter]
+links: {}
+featured: true
+order: 1

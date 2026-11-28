@@ -1,0 +1,193 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations, type UiKey } from '../i18n/utils';
+import LanguageSwitch from './LanguageSwitch.astro';
+
+interface Props {
+  lang: Lang;
+  alternates: Partial<Record<Lang, string>>;
+}
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const links: { path: string; label: UiKey }[] = [
+  { path: '', label: 'nav.home' },
+  { path: 'parcours/', label: 'nav.journey' },
+  { path: 'projets/', label: 'nav.projects' },
+  { path: 'certifications/', label: 'nav.certifications' },
+  { path: 'blog/', label: 'nav.blog' },
+  { path: 'contact/', label: 'nav.contact' },
+];
+const current = Astro.url.pathname.replace(/\/?$/, '/');
+// Home matches exactly; other sections also match their sub-pages (e.g. blog posts).
+const isActive = (href: string) =>
+  href === `/${lang}/` ? current === href : current.startsWith(href);
+---
+
+<header class="in site-nav">
+  <a class="site-logo" href={`/${lang}/`} aria-label={t('nav.homeLink')}>
+    agk_
+    <span class="caret" aria-hidden="true"></span>
+  </a>
+  <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-controls="site-menu" />
+  <label for="menu-toggle" class="menu-button">
+    {t('nav.menu')}
+  </label>
+  <nav id="site-menu" class="site-links" aria-label={t('a11y.mainNav')}>
+    <ul>
+      {links.map(({ path, label }) => (
+        <li>
+          <a
+            href={`/${lang}/${path}`}
+            aria-current={isActive(`/${lang}/${path}`) ? 'page' : undefined}
+          >
+            {t(label)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <LanguageSwitch lang={lang} alternates={alternates} />
+  <a class="site-cta" href={`/${lang}/contact/`}>
+    {t('nav.cta')}
+  </a>
+</header>
+
+<style>
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-4);
+    padding-block: 16px;
+  }
+  .site-logo {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 9px 12px;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--f-mono);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .caret {
+    display: inline-block;
+    width: 8px;
+    height: 15px;
+    margin-left: 3px;
+    background: var(--signal);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .caret {
+      animation: blink 1.1s steps(1) infinite;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .site-links {
+    margin-right: auto;
+    padding: 10px 18px;
+    background: var(--tint);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .site-links ul {
+    display: flex;
+    gap: var(--s-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site-links a {
+    display: inline-block;
+    padding-block: 4px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .site-links a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .site-links a[aria-current='page'] {
+    box-shadow: inset 0 -2px 0 var(--signal);
+  }
+  .site-cta {
+    padding: 11px 14px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .site-cta:hover {
+    box-shadow: 4px 4px 0 var(--signal);
+  }
+  /* Only exists (and takes focus) where the menu is collapsed; see the 560px container query. */
+  .menu-toggle {
+    display: none;
+  }
+  .menu-button {
+    display: none;
+    padding: 5px 8px;
+    border: 1px solid var(--line);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .menu-toggle:focus-visible + .menu-button {
+    outline: 3px solid var(--signal);
+    outline-offset: 2px;
+  }
+  .menu-toggle:checked + .menu-button {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Under 560px the links collapse behind a CSS-only disclosure (checkbox), no client JS. */
+  @container (max-width: 560px) {
+    .menu-toggle {
+      position: absolute;
+      display: block;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      opacity: 0;
+    }
+    .site-logo {
+      margin-right: auto;
+    }
+    .menu-button {
+      display: inline-block;
+    }
+    .site-cta {
+      display: none;
+    }
+    .site-links {
+      display: none;
+      flex-basis: 100%;
+      order: 1;
+      margin-right: 0;
+    }
+    .site-links ul {
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .menu-toggle:checked ~ .site-links {
+      display: block;
+    }
+  }
+</style>

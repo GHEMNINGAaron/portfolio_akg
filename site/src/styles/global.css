@@ -1,0 +1,137 @@
+@import './tokens.css';
+@import './typography.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+}
+
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--s-4);
+  top: var(--s-4);
+  z-index: 100;
+  padding: var(--s-2) var(--s-4);
+  background: var(--deep);
+  color: var(--deep-ink);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Layout. `.site` is the size container: breakpoints (560px, 860px) are container queries. */
+.site {
+  container-type: inline-size;
+}
+
+/* Content column: 1200px max, margins from 16px (mobile) to 56px. */
+.in {
+  --gutter: clamp(16px, 5cqi, 56px);
+  width: 100%;
+  max-width: calc(1200px + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* 12-column grid, 24px gutter; children place themselves with grid-column. */
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--s-5);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+
+/* Full-width sections spaced 96px (64px on mobile). */
+.sec {
+  padding-block: var(--s-9);
+  /* Off-screen sections skip layout and paint until they are near the viewport. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}
+
+.sec.pine {
+  --tag-bg: transparent;
+  --tag-fg: var(--pine-ink);
+  --tag-line: var(--pine-line);
+  background: var(--pine);
+  color: var(--pine-ink);
+}
+
+@container (max-width: 860px) {
+  .grid-12 > * {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (max-width: 560px) {
+  .sec {
+    padding-block: var(--s-8);
+  }
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Safety net: no animation or transition runs when the visitor asks for reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

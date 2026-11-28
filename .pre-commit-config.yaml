@@ -1,0 +1,20 @@
+repos:
+  # Local hooks reuse the site's installed toolchain (pnpm lockfile) so versions never drift from CI.
+  - repo: local
+    hooks:
+      - id: prettier
+        name: prettier
+        language: system
+        entry: pnpm --dir site exec prettier --write .
+        files: ^site/
+        pass_filenames: false
+      - id: markdownlint
+        name: markdownlint
+        language: system
+        entry: pnpm --dir site lint:md
+        files: ^site/.*\.md$
+        pass_filenames: false
+  - repo: https://github.com/antonbabenko/pre-commit-terraform
+    rev: v1.99.5
+    hooks:
+      - id: terraform_fmt
