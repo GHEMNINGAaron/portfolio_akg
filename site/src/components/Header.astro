@@ -27,11 +27,11 @@ const isActive = (href: string) =>
   <a class="site-logo" href={`/${lang}/`}>
     agk_<span class="caret" aria-hidden="true"></span>
   </a>
-  <input type="checkbox" id="menu-toggle" class="menu-toggle sr-only" />
+  <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-controls="site-menu" />
   <label for="menu-toggle" class="menu-button">
     {t('nav.menu')}
   </label>
-  <nav class="site-links" aria-label={t('a11y.mainNav')}>
+  <nav id="site-menu" class="site-links" aria-label={t('a11y.mainNav')}>
     <ul>
       {links.map(({ path, label }) => (
         <li>
@@ -132,6 +132,10 @@ const isActive = (href: string) =>
   .site-cta:hover {
     box-shadow: 4px 4px 0 var(--signal);
   }
+  /* Only exists (and takes focus) where the menu is collapsed; see the 560px container query. */
+  .menu-toggle {
+    display: none;
+  }
   .menu-button {
     display: none;
     padding: 5px 8px;
@@ -152,6 +156,16 @@ const isActive = (href: string) =>
 
   /* Under 560px the links collapse behind a CSS-only disclosure (checkbox), no client JS. */
   @container (max-width: 560px) {
+    .menu-toggle {
+      position: absolute;
+      display: block;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      opacity: 0;
+    }
     .site-logo {
       margin-right: auto;
     }

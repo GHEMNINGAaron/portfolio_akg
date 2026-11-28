@@ -72,18 +72,32 @@ const lines = tagline.split(/(?<=\.)\s+/).map((line) => {
   }
   .s-mark {
     padding: 0 0.05em;
-    background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 90% / 100% 40%;
+    background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 90% / 100% var(--mark-h);
     color: inherit;
+  }
+  .s-mark {
+    --mark-h: 40%;
+  }
+  /* Dark theme: light text on amber is ~1.4:1, so the marker fills the whole word with dark text. */
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .s-mark {
+      --mark-h: 100%;
+      color: var(--deep);
+    }
+  }
+  :global(:root[data-theme='dark']) .s-mark {
+    --mark-h: 100%;
+    color: var(--deep);
   }
   @media (prefers-reduced-motion: no-preference) {
     .s-mark {
-      background-size: 0 40%;
+      background-size: 0 var(--mark-h);
       animation: paint 0.9s 0.5s var(--ease) forwards;
     }
   }
   @keyframes paint {
     to {
-      background-size: 100% 40%;
+      background-size: 100% var(--mark-h);
     }
   }
   .subtitle {

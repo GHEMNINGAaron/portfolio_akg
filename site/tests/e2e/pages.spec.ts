@@ -25,6 +25,15 @@ test('home shows the tagline and a CV download link', async ({ page }) => {
   await expect(page.locator('body')).not.toContainText(/septembre 2026|september 2026/i);
 });
 
+test('projects page never skips a heading level', async ({ page }) => {
+  await page.goto('/fr/projets/');
+  const levels = await page
+    .locator('h1, h2, h3, h4, h5, h6')
+    .evaluateAll((els) => els.map((el) => Number(el.tagName.slice(1))));
+  expect(levels[0]).toBe(1);
+  levels.slice(1).forEach((level, i) => expect(level - (levels[i] ?? 0)).toBeLessThanOrEqual(1));
+});
+
 test('journey lists experiences without publishing a phone number', async ({ page }) => {
   await page.goto('/en/parcours/');
   await expect(page.getByText('BWA Solutions')).toBeVisible();
