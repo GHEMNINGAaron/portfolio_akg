@@ -58,4 +58,32 @@ describe('writeDeployInfo', () => {
     const json = writeDeployInfo(input);
     expect(readFileSync(outFile, 'utf8')).toBe(json);
   });
+
+  describe('input validation', () => {
+    it('rejects a missing duration', () => {
+      const partial: Partial<typeof input.durationsSec> = { ...input.durationsSec };
+      delete partial.plan;
+      expect(() =>
+        writeDeployInfo({ ...input, durationsSec: partial as typeof input.durationsSec }),
+      ).toThrow(/durationsSec\.plan/);
+    });
+
+    it.each([Number.NaN, -1, Number.POSITIVE_INFINITY])('rejects the duration %s', (bad) => {
+      expect(() =>
+        writeDeployInfo({ ...input, durationsSec: { ...input.durationsSec, build: bad } }),
+      ).toThrow(/durationsSec\.build/);
+    });
+
+    it.each(['', 'xyz1234', 'a3f9c1', 'not a sha'])('rejects the sha %j', (sha) => {
+      expect(() => writeDeployInfo({ ...input, sha })).toThrow(/sha/);
+    });
+
+    it('accepts a full 40-character sha and writes nothing when invalid', () => {
+      const full = 'a3f9c1e8d2'.repeat(4);
+      expect(JSON.parse(writeDeployInfo({ ...input, sha: full })).sha).toBe('a3f9c1e');
+      rmSync(outFile);
+      expect(() => writeDeployInfo({ ...input, sha: 'zzzzzzz' })).toThrow();
+      expect(() => readFileSync(outFile)).toThrow();
+    });
+  });
 });

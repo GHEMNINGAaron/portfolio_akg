@@ -1,0 +1,181 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# Never cancel a deployment in flight: a half-applied stack or half-synced bucket is worse than a queued one.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      infra: ${{ steps.filter.outputs.infra }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            infra:
+              - 'infra/**'
+
+  infra:
+    name: terraform apply
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Required reviewers and the master-only deployment branch rule live on this environment.
+    environment: production
+    permissions:
+      id-token: write # OIDC token for the apply role
+      contents: read
+    env:
+      TF_IN_AUTOMATION: '1'
+      TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
+      TF_VAR_site_bucket_name: ${{ vars.SITE_BUCKET }}
+      TF_VAR_budget_email: ${{ secrets.BUDGET_EMAIL }}
+      TF_VAR_analytics_origins: ${{ vars.ANALYTICS_ORIGINS || '[]' }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.1
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          aws-region: eu-west-3
+      - name: terraform init
+        run: terraform -chdir=infra/main init -input=false -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="region=eu-west-3"
+      - name: terraform plan
+        run: terraform -chdir=infra/main plan -no-color -input=false -out="$RUNNER_TEMP/tfplan"
+      # Applies exactly the plan generated above, in the same job.
+      - name: terraform apply
+        run: terraform -chdir=infra/main apply -no-color -input=false -auto-approve "$RUNNER_TEMP/tfplan"
+
+  site:
+    name: build and publish site
+    needs: [changes, infra]
+    # Runs whether or not infra changed, but not when the apply failed or the run was cancelled.
+    if: ${{ !cancelled() && needs.changes.result == 'success' && (needs.infra.result == 'success' || needs.infra.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      id-token: write # OIDC token for the deploy role
+      contents: read
+      actions: read # read the jobs of the pull request workflow run
+      pull-requests: read # find the pull request merged by this push
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - name: Require SITE_URL
+        run: |
+          if [ -z "$SITE_URL" ]; then echo "::error::repository variable SITE_URL is not set"; exit 1; fi
+          echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      # Durations come from the `pr` workflow run of the merged pull request (gh run view --json jobs).
+      # Falls back to the time spent in this job so far when no such run is found (direct push).
+      - name: Collect pipeline durations
+        id: durations
+        run: |
+          set -euo pipefail
+          elapsed=$(( $(date +%s) - JOB_STARTED_AT ))
+          lint="$elapsed"; tests="$elapsed"; build="$elapsed"
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].head.sha // empty' || true)
+          run_id=""
+          if [ -n "$head_sha" ]; then
+            run_id=$(gh run list --workflow pr.yml --commit "$head_sha" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+          fi
+          if [ -n "$run_id" ]; then
+            jobs=$(gh run view "$run_id" --json jobs)
+            # Seconds spent in the steps whose name matches the regex.
+            sum() {
+              echo "$jobs" | jq --arg re "$1" '[.jobs[].steps[]? | select(.name | test($re)) | select(.startedAt and .completedAt)
+                | ((.completedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))] | add // 0'
+            }
+            lint=$(sum '^Run pnpm (lint|format:check|lint:md|check|check:content)$')
+            tests=$(sum '^Run pnpm (test|test:e2e)$')
+            build=$(sum '^Run pnpm build$')
+          else
+            echo "No pr workflow run found for this commit, using this job's elapsed time."
+          fi
+          {
+            echo "lint=$lint"
+            echo "tests=$tests"
+            echo "build=$build"
+          } >> "$GITHUB_OUTPUT"
+      - name: Write deploy info
+        env:
+          DURATION_LINT: ${{ steps.durations.outputs.lint }}
+          DURATION_TESTS: ${{ steps.durations.outputs.tests }}
+          DURATION_BUILD: ${{ steps.durations.outputs.build }}
+          # Plan and deploy are not timed before the build: recorded as 0.
+          DURATION_PLAN: '0'
+          DURATION_DEPLOY: '0'
+        run: pnpm tsx scripts/write-deploy-info.ts
+      # Fresh production build: CONTENT_FIXTURES is never set here.
+      - name: Build
+        env:
+          CONTENT_FIXTURES: ''
+        run: pnpm build
+      - name: Check dist has no localhost URL or fixture content
+        run: |
+          set -euo pipefail
+          if grep -rlE 'localhost:4321|blog/only-en|brouillon' dist; then
+            echo "::error::dist contains localhost:4321 or fixture content"
+            exit 1
+          fi
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: eu-west-3
+      - name: Sync to S3 and invalidate CloudFront
+        env:
+          SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+          DISTRIBUTION_ID: ${{ vars.DISTRIBUTION_ID }}
+        run: bash scripts/deploy-sync.sh dist "$SITE_BUCKET" "$DISTRIBUTION_ID"
+      # Invalidation takes a few seconds to propagate: retry before failing.
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          check() {
+            local path="$1" expected="$2" code=""
+            for _ in 1 2 3 4 5 6; do
+              code=$(curl -sS -o /dev/null -w '%{http_code}' "${SITE_URL%/}$path" || true)
+              if [ "$code" = "$expected" ]; then echo "OK $path $code"; return 0; fi
+              sleep 10
+            done
+            echo "::error::$path returned $code, expected $expected"
+            return 1
+          }
+          check /fr/ 200
+          check /en/ 200
+          check /fr/blog/ 200
+          check /fr/rss.xml 200
+          check /fr/inexistant/ 404

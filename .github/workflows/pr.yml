@@ -12,6 +12,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  infra-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Quoted glob: the directory form (node --test infra/tests) fails on Node 24 with MODULE_NOT_FOUND.
+      - run: node --test "infra/tests/*.test.mjs"
+
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 20
