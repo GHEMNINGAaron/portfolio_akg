@@ -1,17 +1,17 @@
 # Graph Report - portfolio_akg  (2026-11-28)
 
 ## Corpus Check
-- 16 files · ~14,756 words
+- 39 files · ~17,924 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 7 file(s) not represented in the graph (top: (none) 6, .jsonc 1)
+- Unclassified: 9 file(s) not represented in the graph (top: (none) 8, .jsonc 1)
 
 ## Summary
-- 191 nodes · 229 edges · 16 communities (10 shown, 6 thin omitted)
-- Extraction: 88% EXTRACTED · 12% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.9)
+- 371 nodes · 443 edges · 28 communities (22 shown, 6 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.9)
 - Token cost: 245,057 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bb785259`
+- Built from commit: `76a71f68`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,7 +20,7 @@
 - Composants UI & hébergement
 - Infra AWS & Terraform
 - package.json
-- CI qualité & tokens
+- content.config.ts
 - Publication & domaine
 - with
 - Switch de langue
@@ -31,18 +31,30 @@
 - hooks
 - tsconfig.json
 - CONTENT-LICENSE.md
+- utils.ts
+- main
+- portfolio.yaml
+- event-manager.yaml
+- logoscope.yaml
+- bwa-solutions.yaml
+- nzhinusoft.yaml
+- degree
+- degree
+- aws-saa-c03.yaml
+- blog.ts
+- vitest
 
 ## God Nodes (most connected - your core abstractions)
 1. `scripts` - 10 edges
 2. `Mockup pages (Accueil, Parcours, Projets, Certifications, Blog, Article, Contact, 404)` - 10 edges
-3. `hooks` - 7 edges
-4. `AWS Static Hosting Architecture` - 7 edges
-5. `House of Giants (reference site)` - 6 edges
-6. `Approach A: Astro + S3/CloudFront + Terraform + GitHub Actions` - 6 edges
-7. `with` - 5 edges
-8. `Blog Logic (groupPosts, resolvePost, listPosts)` - 5 edges
-9. `Blog Pages and PostLayout` - 5 edges
-10. `DeployCard pipeline component (s-pipe)` - 5 edges
+3. `main` - 8 edges
+4. `vitest` - 8 edges
+5. `hooks` - 7 edges
+6. `AWS Static Hosting Architecture` - 7 edges
+7. `astro` - 6 edges
+8. `House of Giants (reference site)` - 6 edges
+9. `Approach A: Astro + S3/CloudFront + Terraform + GitHub Actions` - 6 edges
+10. `with` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Blog Pages and PostLayout` --implements--> `Article Images via astro:assets`  [INFERRED]
@@ -67,27 +79,27 @@
 - **GitHub Actions delivery pipeline via OIDC** — docs_superpowers_specs_2026_11_27_portfolio_plan_pr_workflow, docs_superpowers_specs_2026_11_27_portfolio_plan_infra_plan_workflow, docs_superpowers_specs_2026_11_27_portfolio_plan_deploy_workflow, docs_superpowers_specs_2026_11_27_portfolio_plan_deploy_sync_script, docs_superpowers_specs_2026_11_27_portfolio_plan_bootstrap_module [INFERRED 0.85]
 - **Single-language article fallback flow** — docs_superpowers_specs_2026_11_27_portfolio_design_untranslated_article_fallback, docs_superpowers_specs_2026_11_27_portfolio_plan_blog_logic, docs_superpowers_specs_2026_11_27_portfolio_plan_fallback_banner, docs_superpowers_specs_2026_11_27_portfolio_plan_blog_pages, docs_superpowers_specs_2026_11_27_portfolio_plan_rss_sitemap [INFERRED 0.85]
 
-## Communities (16 total, 6 thin omitted)
+## Communities (28 total, 6 thin omitted)
 
 ### Community 0 - "Contenu bilingue & blog"
 Cohesion: 0.15
-Nodes (17): Article Frontmatter, Bilingual FR/EN Routing, File-based Content Organization, profile.yaml, Tagline: Ship on Friday. Sleep on Friday., Untranslated Article Fallback, Zod Content Collections, BaseLayout + Seo Component (+9 more)
+Nodes (16): Article Frontmatter, Bilingual FR/EN Routing, File-based Content Organization, Tagline: Ship on Friday. Sleep on Friday., Untranslated Article Fallback, Zod Content Collections, BaseLayout + Seo Component, Blog Logic (groupPosts, resolvePost, listPosts) (+8 more)
 
 ### Community 1 - "Composants UI & hébergement"
 Cohesion: 0.11
 Nodes (25): Portfolio Aaron UI Kit, Aristide Wafo (reference portfolio), Astro components (zero client JS), AWS static hosting (S3 private + CloudFront OAC + ACM, Terraform), CertBadge component (s-cert, Credly verification), CodeBlock component (Shiki + copy), Color palette (paper, ink, pine, signal...), Commit trail scroll animation (+17 more)
 
 ### Community 2 - "Infra AWS & Terraform"
-Cohesion: 0.08
-Nodes (27): ACM Certificate (us-east-1), Approach B: Astro + GitHub/Cloudflare Pages, Approach C: Hugo, AWS Budgets Alert, AWS Static Hosting Architecture, CloudFront Distribution, CloudFront Function Language Redirect, Deploy on Merge to main (+19 more)
+Cohesion: 0.06
+Nodes (38): ACM Certificate (us-east-1), Approach B: Astro + GitHub/Cloudflare Pages, Approach C: Hugo, Article Images via astro:assets, Astro, AWS Budgets Alert, AWS Static Hosting Architecture, PR CI Checks (+30 more)
 
 ### Community 3 - "package.json"
-Cohesion: 0.06
-Nodes (37): astro, @astrojs/check, eslint, @eslint/js, eslint-plugin-astro, globals, markdownlint-cli2, @playwright/test (+29 more)
+Cohesion: 0.08
+Nodes (32): @astrojs/check, eslint, @eslint/js, eslint-plugin-astro, globals, markdownlint-cli2, @playwright/test, prettier (+24 more)
 
-### Community 4 - "CI qualité & tokens"
-Cohesion: 0.20
-Nodes (11): Article Images via astro:assets, Astro, PR CI Checks, Quality Targets (Lighthouse >= 95, WCAG 2.1 AA), check:content (findImagesWithoutAlt, findHeavyImages), DeployStrip + writeDeployInfo, design-system/tokens.css, infra-plan.yml Workflow (+3 more)
+### Community 4 - "content.config.ts"
+Cohesion: 0.10
+Nodes (21): astro, dependencies, astro@^7.4.13, blog, blogSchema, certifications, certificationSchema, collections (+13 more)
 
 ### Community 6 - "with"
 Cohesion: 0.10
@@ -109,25 +121,73 @@ Nodes (10): entry, files, id, language, name, pass_filenames, repos, hooks (+2 m
 Cohesion: 0.40
 Nodes (4): astro/tsconfigs/strict, exclude, extends, include
 
+### Community 16 - "utils.ts"
+Cohesion: 0.27
+Nodes (12): DEFAULT_LANG, Lang, LANGS, en, fr, ui, UiKey, getAlternatePath() (+4 more)
+
+### Community 17 - "main"
+Cohesion: 0.09
+Nodes (23): en, fr, en, fr, en, fr, email, github (+15 more)
+
+### Community 18 - "portfolio.yaml"
+Cohesion: 0.11
+Nodes (18): featured, highlights, en, fr, links, github, name, order (+10 more)
+
+### Community 19 - "event-manager.yaml"
+Cohesion: 0.11
+Nodes (17): featured, highlights, en, fr, links, name, order, period (+9 more)
+
+### Community 20 - "logoscope.yaml"
+Cohesion: 0.11
+Nodes (17): featured, highlights, en, fr, links, name, order, period (+9 more)
+
+### Community 21 - "bwa-solutions.yaml"
+Cohesion: 0.13
+Nodes (14): company, end, highlights, en, fr, order, role, en (+6 more)
+
+### Community 22 - "nzhinusoft.yaml"
+Cohesion: 0.13
+Nodes (14): company, end, highlights, en, fr, order, role, en (+6 more)
+
+### Community 23 - "degree"
+Cohesion: 0.40
+Nodes (4): degree, en, fr, school
+
+### Community 24 - "degree"
+Cohesion: 0.40
+Nodes (4): degree, en, fr, school
+
+### Community 25 - "aws-saa-c03.yaml"
+Cohesion: 0.50
+Nodes (3): date, issuer, name
+
+### Community 26 - "blog.ts"
+Cohesion: 0.24
+Nodes (9): BlogEntry, BlogGroup, getBlogGroup(), groupPosts(), listPosts(), PostRef, resolvePost(), slugFromId() (+1 more)
+
+### Community 27 - "vitest"
+Cohesion: 0.28
+Nodes (4): vitest, vitest@^5.1.2, readingTime(), slugifyTag()
+
 ## Knowledge Gaps
 - **24 isolated node(s):** `astro/tsconfigs/strict`, `Tagline: Ship on Friday. Sleep on Friday.`, `readingTime`, `Per-language RSS and i18n Sitemap`, `copy() clipboard helper` (+19 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 74 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 178 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `AWS Static Hosting Architecture` (e.g. with `Anti-objectives` and `infra/main Hosting Stack`) actually correct?**
-  _`AWS Static Hosting Architecture` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `vitest` connect `vitest` to `utils.ts`, `blog.ts`, `package.json`, `content.config.ts`?**
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **What connects `astro/tsconfigs/strict`, `Tagline: Ship on Friday. Sleep on Friday.`, `readingTime` to the rest of the system?**
   _24 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Composants UI & hébergement` be split into smaller, more focused modules?**
   _Cohesion score 0.11375661375661375 - nodes in this community are weakly interconnected._
-- **Why does `Blog Pages and PostLayout` connect `Contenu bilingue & blog` to `Infra AWS & Terraform`, `CI qualité & tokens`?**
-  _High betweenness centrality (0.023) - this node is a cross-community bridge._
+- **Why does `main` connect `main` to `Contenu bilingue & blog`?**
+  _High betweenness centrality (0.022) - this node is a cross-community bridge._
 - **Should `Infra AWS & Terraform` be split into smaller, more focused modules?**
-  _Cohesion score 0.07862903225806452 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.058693244739756366 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.06342494714587738 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07936507936507936 - nodes in this community are weakly interconnected._
+- **Should `content.config.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.09971509971509972 - nodes in this community are weakly interconnected._
