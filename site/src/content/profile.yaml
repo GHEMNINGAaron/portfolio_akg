@@ -1,0 +1,39 @@
+main:
+  name: Aaron Ghemning Kom
+  tagline:
+    fr: Livrer le vendredi. Dormir le vendredi.
+    en: Ship on Friday. Sleep on Friday.
+  subtitle:
+    fr: DevOps & Cloud Engineer · AWS Certified · Terraform, Kubernetes, CI/CD
+    en: DevOps & Cloud Engineer · AWS Certified · Terraform, Kubernetes, CI/CD
+  bio:
+    fr: Ingénieur logiciel avec deux ans d'expérience en développement, DevOps et CI/CD dans un environnement SaaS. Je pratique Java, JavaScript, Python, SQL, GitHub Actions et Docker, et j'ai mené un projet Big Data sur Kafka, Spark et Elasticsearch. Curieux, rigoureux et orienté résultats.
+    en: Software engineer with two years of experience in software development, DevOps and CI/CD in a SaaS environment. I work with Java, JavaScript, Python, SQL, GitHub Actions and Docker, and led a Big Data project on Kafka, Spark and Elasticsearch. Curious, meticulous and results-oriented.
+  skills:
+    - category:
+        fr: Cloud & observabilité
+        en: Cloud & observability
+      items: [AWS, Elastic Stack, OpenTelemetry]
+    - category:
+        fr: Infrastructure as code
+        en: Infra as code
+      items: [Terraform, Ansible, CloudFormation]
+    - category:
+        fr: Conteneurs
+        en: Containers
+      items: [Docker, Kubernetes]
+    - category:
+        fr: CI/CD
+        en: CI/CD
+      items: [GitHub Actions, GitLab CI/CD, Jenkins]
+    - category:
+        fr: Développement
+        en: Dev
+      items: [Java / Spring Boot, Python / FastAPI, TypeScript / Node.js, React, Angular, SQL, Bash]
+  links:
+    email: aaronlaurent.ghemning@gmail.com
+    linkedin: https://www.linkedin.com/in/ghemning-aaron
+    github: https://github.com/GHEMNINGAaron
+  cv:
+    fr: /cv/cv-aaron-ghemning-fr.pdf
+    en: /cv/cv-aaron-ghemning-en.pdf
