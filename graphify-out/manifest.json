@@ -677,6 +677,18 @@
     "ast_hash": "241afd15863261008bcbd888d8cfe26d",
     "semantic_hash": ""
   },
+  "infra/bootstrap/README.md": {
+    "mtime": 1795876921.215022,
+    "seen": 1795877181.096352,
+    "ast_hash": "d98ead49af3a8cd956f22f79ef8d8a7c",
+    "semantic_hash": ""
+  },
+  "infra/.tflint.hcl": {
+    "mtime": 1795875464.104493,
+    "seen": 1795877181.045118,
+    "ast_hash": "7560f6307b1af9317eddc27cc455b0d4",
+    "semantic_hash": ""
+  },
   "site/pnpm-lock.yaml": {
     "mtime": 1795868288.704841,
     "seen": 1795874727.9611673,
