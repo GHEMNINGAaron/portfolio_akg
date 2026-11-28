@@ -19,13 +19,15 @@ const minutes = readingTime(body ?? '');
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 ---
 
-<article class="post" lang={post.lang}>
+<article class="post">
   <time datetime={toIsoMonth(data.pubDate)}>{formatMonthYear(data.pubDate, lang)}</time>
   <div>
-    <Heading>
+    <Heading lang={post.lang}>
       <a href={`/${lang}/blog/${post.slug}/`}>{data.title}</a>
     </Heading>
-    <p class="description">{data.description}</p>
+    <p class="description" lang={post.lang}>
+      {data.description}
+    </p>
     <TagList lang={lang} tags={data.tags} />
   </div>
   <span class="rt">{t('blog.readingTime').replace('{n}', String(minutes))}</span>
