@@ -42,7 +42,9 @@ const heading = t('blog.tagged').replace('{tag}', label);
   <p>
     <a href={`/${lang}/blog/`}>{t('nav.blog')}</a>
   </p>
-  {posts.map((post) => (
-    <PostCard lang={lang} post={post} />
-  ))}
+  {posts.length === 0 ? (
+    <p>{t('blog.empty')}</p>
+  ) : (
+    posts.map((post) => <PostCard lang={lang} post={post} />)
+  )}
 </BaseLayout>

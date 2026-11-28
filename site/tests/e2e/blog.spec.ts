@@ -67,3 +67,13 @@ test('a two-language article keeps both hreflang and x-default', async ({ page }
     /\/fr\/blog\/bienvenue\/$/,
   );
 });
+
+test('a tag that only exists on the English version shows the empty state in French', async ({
+  page,
+}) => {
+  await page.goto('/fr/blog/tags/divergent/');
+  await expect(page.getByRole('article')).toHaveCount(0);
+  await expect(page.getByText("Aucun article pour l'instant.")).toBeVisible();
+  await page.goto('/en/blog/tags/divergent/');
+  await expect(page.getByRole('article')).toHaveCount(1);
+});
