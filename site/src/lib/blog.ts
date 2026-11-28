@@ -12,12 +12,24 @@ export function slugFromId(id: string): { slug: string; lang: Lang } {
   return { slug: folder.replace(DATE_PREFIX, ''), lang: lang as Lang };
 }
 
+const isLang = (value: string): value is Lang => (LANGS as readonly string[]).includes(value);
+
 export function groupPosts(entries: BlogEntry[], opts: { includeDrafts: boolean }): BlogGroup {
   const group: BlogGroup = new Map();
   for (const entry of entries) {
-    if (!opts.includeDrafts && entry.data.draft) continue;
     const { slug, lang } = slugFromId(entry.id);
-    group.set(slug, { ...group.get(slug), [lang]: entry });
+    if (!isLang(lang)) {
+      throw new Error(`Blog entry "${entry.id}" has an unsupported language "${lang}"`);
+    }
+    if (!opts.includeDrafts && entry.data.draft) continue;
+    const versions = group.get(slug) ?? {};
+    const existing = versions[lang];
+    if (existing) {
+      throw new Error(
+        `Blog entries "${existing.id}" and "${entry.id}" map to the same slug "${slug}" and language "${lang}"`,
+      );
+    }
+    group.set(slug, { ...versions, [lang]: entry });
   }
   for (const [slug, versions] of group) {
     group.set(
@@ -48,7 +60,11 @@ export function listPosts(group: BlogGroup, lang: Lang): PostRef[] {
     const resolved = resolvePost(group, slug, lang);
     if (resolved) posts.push({ slug, lang: resolved.shownLang, entry: resolved.entry });
   }
-  return posts.sort((a, b) => b.entry.data.pubDate.getTime() - a.entry.data.pubDate.getTime());
+  return posts.sort(
+    (a, b) =>
+      b.entry.data.pubDate.getTime() - a.entry.data.pubDate.getTime() ||
+      a.slug.localeCompare(b.slug),
+  );
 }
 
 export async function getBlogGroup(): Promise<BlogGroup> {

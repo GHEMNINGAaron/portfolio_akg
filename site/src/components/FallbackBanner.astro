@@ -1,0 +1,24 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  /** Language the visitor asked for: the banner is written in it. */
+  lang: Lang;
+}
+const t = useTranslations(Astro.props.lang);
+---
+
+<p class="banner" role="note" lang={Astro.props.lang}>
+  {t('blog.onlyIn')}
+</p>
+
+<style>
+  .banner {
+    margin: 0 0 var(--s-5);
+    padding: var(--s-3) var(--s-4);
+    border-left: 4px solid var(--signal);
+    background: var(--tint);
+    color: var(--ink);
+  }
+</style>

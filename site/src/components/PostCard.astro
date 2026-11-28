@@ -1,0 +1,48 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+import { formatMonthYear, toIsoMonth } from '../lib/format-date';
+import type { PostRef } from '../lib/blog';
+import { readingTime } from '../lib/reading-time';
+import TagList from './TagList.astro';
+
+interface Props {
+  lang: Lang;
+  post: PostRef;
+}
+const { lang, post } = Astro.props;
+const t = useTranslations(lang);
+const { data, body } = post.entry;
+const minutes = readingTime(body ?? '');
+---
+
+<article class="card" lang={post.lang}>
+  <h2>
+    <a href={`/${lang}/blog/${post.slug}/`}>{data.title}</a>
+  </h2>
+  <p class="meta">
+    <time datetime={toIsoMonth(data.pubDate)}>{formatMonthYear(data.pubDate, lang)}</time>
+    {' · '}
+    {t('blog.readingTime').replace('{n}', String(minutes))}
+  </p>
+  <p>{data.description}</p>
+  <TagList lang={lang} tags={data.tags} />
+</article>
+
+<style>
+  .card {
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    margin-bottom: var(--s-4);
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  h2 a {
+    color: var(--ink);
+  }
+  .meta {
+    color: var(--muted);
+  }
+</style>

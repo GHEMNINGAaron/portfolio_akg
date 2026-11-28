@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../../../layouts/PostLayout.astro';
+import { LANGS, type Lang } from '../../../i18n/config';
+import { getBlogGroup, resolvePost } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  const group = await getBlogGroup();
+  return LANGS.flatMap((lang) =>
+    [...group.keys()].flatMap((slug) => {
+      const resolved = resolvePost(group, slug, lang);
+      return resolved ? [{ params: { lang, slug }, props: { ...resolved } }] : [];
+    }),
+  );
+}
+
+const lang = Astro.params.lang as Lang;
+const { slug } = Astro.params;
+const { entry, shownLang, isFallback } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<PostLayout lang={lang} shownLang={shownLang} isFallback={isFallback} slug={slug} entry={entry}>
+  <Content />
+</PostLayout>

@@ -1,0 +1,56 @@
+import { expect, test } from '@playwright/test';
+
+test('blog list shows articles', async ({ page }) => {
+  await page.goto('/fr/blog/');
+  await expect(page.getByRole('article')).not.toHaveCount(0);
+});
+
+test('article renders an optimized image, a code block and switches language', async ({ page }) => {
+  await page.goto('/fr/blog/bienvenue/');
+  const img = page.locator('article img').first();
+  await expect(img).toHaveAttribute('alt', /.+/);
+  await expect(img).toHaveAttribute('src', /\.(webp|avif)/);
+  await expect(page.locator('article time').first()).toHaveAttribute('datetime', '2026-12');
+  await page.getByRole('link', { name: 'EN', exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/blog\/bienvenue\/$/);
+});
+
+test('copy button is injected on code blocks and is keyboard accessible', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/en/blog/bienvenue/');
+  const button = page.locator('article pre').first().getByRole('button', { name: 'Copy' });
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('article pre button')).toContainText('Copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    'aws_s3_bucket_public_access_block',
+  );
+});
+
+test('tag page lists the articles of a slugified tag', async ({ page }) => {
+  await page.goto('/fr/blog/tags/ci-cd/');
+  await expect(page.getByRole('article')).not.toHaveCount(0);
+  await page.goto('/en/blog/tags/aws/');
+  await expect(page.getByRole('article')).not.toHaveCount(0);
+});
+
+test('unknown tag has no page', async ({ page }) => {
+  const res = await page.goto('/fr/blog/tags/inconnu/');
+  expect(res?.status()).toBe(404);
+});
+
+test('an article missing in the requested language falls back with a banner', async ({ page }) => {
+  await page.goto('/fr/blog/only-en/');
+  await expect(page.getByText(/disponible qu'en anglais/)).toBeVisible();
+  await expect(page.locator('article')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
+    'href',
+    /\/en\/blog\/only-en\/$/,
+  );
+  await page.getByRole('link', { name: 'EN', exact: true }).click();
+  await expect(page).toHaveURL(/\/en\/blog\/only-en\/$/);
+  await expect(page.getByText(/only available in French/)).toHaveCount(0);
+});

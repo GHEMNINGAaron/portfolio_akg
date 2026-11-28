@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PostCard from '../../../../components/PostCard.astro';
+import { LANGS, type Lang } from '../../../../i18n/config';
+import { useTranslations } from '../../../../i18n/utils';
+import { getBlogGroup, listPosts } from '../../../../lib/blog';
+import { slugifyTag } from '../../../../lib/tags';
+
+export async function getStaticPaths() {
+  const group = await getBlogGroup();
+  // First spelling met (across all languages) is the label; empty slugs get no page.
+  const labels = new Map<string, string>();
+  for (const versions of group.values()) {
+    for (const entry of Object.values(versions)) {
+      for (const tag of entry.data.tags) {
+        const tagSlug = slugifyTag(tag);
+        if (tagSlug && !labels.has(tagSlug)) labels.set(tagSlug, tag);
+      }
+    }
+  }
+  const hasTag = (slug: string, tagSlug: string) =>
+    Object.values(group.get(slug) ?? {}).some((entry) =>
+      entry.data.tags.some((tag) => slugifyTag(tag) === tagSlug),
+    );
+  return LANGS.flatMap((lang) => {
+    const posts = listPosts(group, lang);
+    return [...labels].map(([tag, label]) => ({
+      params: { lang, tag },
+      props: { label, posts: posts.filter((post) => hasTag(post.slug, tag)) },
+    }));
+  });
+}
+
+const lang = Astro.params.lang as Lang;
+const { label, posts } = Astro.props;
+const t = useTranslations(lang);
+const heading = t('blog.tagged').replace('{tag}', label);
+---
+
+<BaseLayout
+  title={`${heading} | ${t('site.name')}`}
+  description={t('blog.description')}
+  lang={lang}
+>
+  <h1>{heading}</h1>
+  <p>
+    <a href={`/${lang}/blog/`}>{t('nav.blog')}</a>
+  </p>
+  {posts.map((post) => (
+    <PostCard lang={lang} post={post} />
+  ))}
+</BaseLayout>

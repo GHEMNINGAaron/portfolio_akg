@@ -38,6 +38,20 @@ describe('groupPosts', () => {
   });
 });
 
+describe('groupPosts validation', () => {
+  it('throws naming both ids when two entries share slug and lang', () => {
+    const dup = [entry('2026-01-x/fr', '2026-01-10'), entry('x/fr', '2026-01-11')];
+    expect(() => groupPosts(dup, { includeDrafts: false })).toThrow(/2026-01-x\/fr.*x\/fr/);
+  });
+
+  it('rejects entries whose language is not supported', () => {
+    expect(() => groupPosts([entry('x/de', '2026-01-10')], { includeDrafts: false })).toThrow(
+      /x\/de/,
+    );
+    expect(() => groupPosts([entry('x', '2026-01-10')], { includeDrafts: false })).toThrow(/x/);
+  });
+});
+
 describe('resolvePost', () => {
   const g = groupPosts(fixtures, { includeDrafts: false });
 
@@ -69,5 +83,13 @@ describe('listPosts', () => {
   it('uses fallback entries', () => {
     const only = listPosts(g, 'fr').find((p) => p.slug === 'only-en');
     expect(only?.lang).toBe('en');
+  });
+
+  it('breaks pubDate ties by slug', () => {
+    const tie = groupPosts(
+      [entry('b/fr', '2026-01-10'), entry('a/fr', '2026-01-10'), entry('c/fr', '2026-01-10')],
+      { includeDrafts: false },
+    );
+    expect(listPosts(tie, 'fr').map((p) => p.slug)).toEqual(['a', 'b', 'c']);
   });
 });

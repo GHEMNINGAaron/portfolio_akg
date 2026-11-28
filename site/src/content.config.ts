@@ -102,8 +102,26 @@ const certifications = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/certifications' }),
   schema: ({ image }) => makeCertificationSchema(image),
 });
+/**
+ * Test-only fixtures (`CONTENT_FIXTURES=1`, set by the e2e web server, never by a production build).
+ * One glob loader cannot be paired with a second one on the same collection (each loader's
+ * cleanup would delete the other's entries), so a single loader rooted at the project covers both
+ * directories and `generateId` strips the directory prefix to keep ids as `<folder>/<lang>`.
+ */
+const BLOG_DIRS = ['src/content/blog', 'tests/fixtures/blog'];
+const blogLoader =
+  process.env.CONTENT_FIXTURES === '1'
+    ? glob({
+        pattern: BLOG_DIRS.map((dir) => `${dir}/**/{fr,en}.md`),
+        base: '.',
+        generateId: ({ entry }) => {
+          const dir = BLOG_DIRS.find((d) => entry.startsWith(`${d}/`));
+          return entry.slice(dir ? dir.length + 1 : 0).replace(/\.md$/, '');
+        },
+      })
+    : glob({ pattern: '**/{fr,en}.md', base: './src/content/blog' });
 const blog = defineCollection({
-  loader: glob({ pattern: '**/{fr,en}.md', base: './src/content/blog' }),
+  loader: blogLoader,
   schema: ({ image }) => makeBlogSchema(image),
 });
 
