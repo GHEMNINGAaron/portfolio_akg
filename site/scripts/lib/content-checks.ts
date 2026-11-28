@@ -62,9 +62,16 @@ function imgTagAttributes(html: string): Attrs[] {
 /** Sources of the Markdown or HTML images that have no non-empty alt text. Code is ignored. */
 export function findImagesWithoutAlt(markdown: string): string[] {
   const tree = unified().use(remarkParse).parse(markdown);
+  const definitions = new Map<string, string>();
+  visit(tree, 'definition', (node) => {
+    definitions.set(node.identifier, node.url);
+  });
   const missing: string[] = [];
   visit(tree, (node) => {
-    if (node.type === 'image') {
+    if (node.type === 'imageReference') {
+      if (!(node.alt ?? '').trim())
+        missing.push(definitions.get(node.identifier) ?? node.identifier);
+    } else if (node.type === 'image') {
       if (!(node.alt ?? '').trim()) missing.push(node.url);
     } else if (node.type === 'html') {
       for (const attrs of imgTagAttributes(node.value)) {

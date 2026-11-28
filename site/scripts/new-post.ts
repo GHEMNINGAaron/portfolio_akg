@@ -4,8 +4,12 @@ import { buildPost } from './lib/new-post';
 
 const BLOG_DIR = join(import.meta.dirname, '..', 'src', 'content', 'blog');
 
+function titleFromArgs(args: string[]): string {
+  return (args[0] === '--' ? args.slice(1) : args).join(' ');
+}
+
 try {
-  const post = buildPost(process.argv[2] ?? '', new Date());
+  const post = buildPost(titleFromArgs(process.argv.slice(2)), new Date());
   const dir = join(BLOG_DIR, post.folder);
   if (existsSync(dir)) throw new Error(`Folder already exists, not overwriting: ${dir}`);
   mkdirSync(join(dir, 'images'), { recursive: true });

@@ -27,6 +27,18 @@ describe('findImagesWithoutAlt', () => {
     expect(findImagesWithoutAlt("<p><img alt='x' src='d.png'></p>")).toEqual([]);
   });
 
+  it('handles unquoted values, self-closing tags, uppercase ALT and bare alt', () => {
+    expect(findImagesWithoutAlt('<img src=a.png alt=ok>')).toEqual([]);
+    expect(findImagesWithoutAlt('<img src="a.png"/>')).toEqual(['a.png']);
+    expect(findImagesWithoutAlt('<img src="a.png" ALT="ok" />')).toEqual([]);
+    expect(findImagesWithoutAlt('<img src="a.png" alt>')).toEqual(['a.png']);
+  });
+
+  it('checks reference-style images and reports the definition URL', () => {
+    const md = '![][logo] ![ ][logo] ![ok][logo]\n\n[logo]: ./logo.png\n';
+    expect(findImagesWithoutAlt(md)).toEqual(['./logo.png', './logo.png']);
+  });
+
   it('treats whitespace-only Markdown alt as missing', () => {
     expect(findImagesWithoutAlt('![ ](./a.png)')).toEqual(['./a.png']);
   });
