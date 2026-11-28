@@ -21,3 +21,12 @@ test-results/
 .DS_Store
 graphify-out/.graphify_labels.pending.json
 .lighthouseci/
+
+# infra (Terraform)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
