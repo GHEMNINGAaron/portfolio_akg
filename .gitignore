@@ -1,0 +1,10 @@
+# graphify: machine-specific / local artifacts
+graphify-out/cache/
+graphify-out/.graphify_python
+graphify-out/.graphify_root
+graphify-out/cost.json
+graphify-out/.rebuild.lock
+graphify-out/.graphify_build_state.json
+graphify-out/.graphify_partition_cache.json
+graphify-out/.graphify_labels.json.sig
+graphify-out/20*/
