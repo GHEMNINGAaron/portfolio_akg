@@ -1,6 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
-import { groupPosts, listPosts, resolvePost, slugFromId } from '../../src/lib/blog';
+import { groupPosts, listPosts, postsWithTag, resolvePost, slugFromId } from '../../src/lib/blog';
 
 const entry = (id: string, pubDate: string, draft = false): CollectionEntry<'blog'> =>
   ({
@@ -91,5 +91,23 @@ describe('listPosts', () => {
       { includeDrafts: false },
     );
     expect(listPosts(tie, 'fr').map((p) => p.slug)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+describe('postsWithTag', () => {
+  const tagged = (id: string, tags: string[]) => {
+    const e = entry(id, '2026-01-10');
+    e.data.tags = tags;
+    return e;
+  };
+  const g = groupPosts(
+    [tagged('a/fr', ['AWS']), tagged('a/en', ['AWS', 'Terraform']), tagged('b/en', ['CI/CD'])],
+    { includeDrafts: false },
+  );
+
+  it('matches the shown entry only, case- and accent-insensitively', () => {
+    expect(postsWithTag(listPosts(g, 'fr'), 'terraform')).toEqual([]);
+    expect(postsWithTag(listPosts(g, 'en'), 'terraform').map((p) => p.slug)).toEqual(['a']);
+    expect(postsWithTag(listPosts(g, 'fr'), 'ci-cd').map((p) => p.slug)).toEqual(['b']);
   });
 });

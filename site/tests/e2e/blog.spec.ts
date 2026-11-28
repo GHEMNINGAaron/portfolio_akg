@@ -50,7 +50,20 @@ test('an article missing in the requested language falls back with a banner', as
     'href',
     /\/en\/blog\/only-en\/$/,
   );
+  await expect(page.locator('link[hreflang]')).toHaveCount(0);
   await page.getByRole('link', { name: 'EN', exact: true }).click();
   await expect(page).toHaveURL(/\/en\/blog\/only-en\/$/);
+  await expect(page.locator('link[hreflang=fr]')).toHaveCount(0);
+  await expect(page.locator('link[hreflang=x-default]')).toHaveCount(0);
   await expect(page.getByText(/only available in French/)).toHaveCount(0);
+});
+
+test('a two-language article keeps both hreflang and x-default', async ({ page }) => {
+  await page.goto('/fr/blog/bienvenue/');
+  await expect(page.locator('link[hreflang=fr]')).toHaveCount(1);
+  await expect(page.locator('link[hreflang=en]')).toHaveCount(1);
+  await expect(page.locator('link[hreflang=x-default]')).toHaveAttribute(
+    'href',
+    /\/fr\/blog\/bienvenue\/$/,
+  );
 });

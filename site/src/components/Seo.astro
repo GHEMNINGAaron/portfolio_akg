@@ -6,22 +6,23 @@ interface Props {
   title: string;
   description: string;
   lang: Lang;
-  alternates: Partial<Record<Lang, string>>;
+  /** Languages emitted as hreflang (and x-default when the default language is present). */
+  hreflangs: Partial<Record<Lang, string>>;
   canonical: string;
   ogImage: string;
   ogType: 'website' | 'article';
 }
-const { title, description, lang, alternates, canonical, ogImage, ogType } = Astro.props;
+const { title, description, lang, hreflangs, canonical, ogImage, ogType } = Astro.props;
 const t = useTranslations(lang);
 const abs = (path: string) => new URL(path, Astro.site).href;
-const defaultAlternate = alternates[DEFAULT_LANG];
+const defaultAlternate = hreflangs[DEFAULT_LANG];
 ---
 
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={abs(canonical)} />
 {LANGS.map((code) => {
-  const href = alternates[code];
+  const href = hreflangs[code];
   return href === undefined ? null : <link rel="alternate" hreflang={code} href={abs(href)} />;
 })}
 {defaultAlternate && <link rel="alternate" hreflang="x-default" href={abs(defaultAlternate)} />}

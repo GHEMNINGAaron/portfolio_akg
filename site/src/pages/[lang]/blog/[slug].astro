@@ -16,10 +16,17 @@ export async function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const { slug } = Astro.params;
-const { entry, shownLang, isFallback } = Astro.props;
+const { entry, shownLang, isFallback, availableLangs } = Astro.props;
 const { Content } = await render(entry);
 ---
 
-<PostLayout lang={lang} shownLang={shownLang} isFallback={isFallback} slug={slug} entry={entry}>
+<PostLayout
+  lang={lang}
+  shownLang={shownLang}
+  isFallback={isFallback}
+  availableLangs={availableLangs}
+  slug={slug}
+  entry={entry}
+>
   <Content />
 </PostLayout>

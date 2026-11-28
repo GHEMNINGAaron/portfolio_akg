@@ -1,5 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { LANGS, type Lang } from '../i18n/config';
+import { slugifyTag } from './tags';
 
 type BlogEntry = CollectionEntry<'blog'>;
 export type BlogGroup = Map<string, Partial<Record<Lang, BlogEntry>>>;
@@ -65,6 +66,11 @@ export function listPosts(group: BlogGroup, lang: Lang): PostRef[] {
       b.entry.data.pubDate.getTime() - a.entry.data.pubDate.getTime() ||
       a.slug.localeCompare(b.slug),
   );
+}
+
+/** Posts whose shown entry carries the tag (compared by slug), so a card always shows the tag. */
+export function postsWithTag(posts: PostRef[], tagSlug: string): PostRef[] {
+  return posts.filter((post) => post.entry.data.tags.some((tag) => slugifyTag(tag) === tagSlug));
 }
 
 export async function getBlogGroup(): Promise<BlogGroup> {

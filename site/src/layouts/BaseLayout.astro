@@ -12,6 +12,8 @@ interface Props {
   description: string;
   lang: Lang;
   alternates?: Partial<Record<Lang, string>>;
+  /** hreflang targets for search engines; defaults to `alternates` (the visible language switch). */
+  hreflangs?: Partial<Record<Lang, string>>;
   canonical?: string;
   ogImage?: string;
   ogType?: 'website' | 'article';
@@ -23,6 +25,7 @@ const {
   alternates = Object.fromEntries(
     LANGS.map((code) => [code, getAlternatePath(Astro.url.pathname, code)]),
   ),
+  hreflangs = alternates,
   canonical = alternates[lang] ?? getAlternatePath(Astro.url.pathname, lang),
   ogImage = '/og-default.png',
   ogType = 'website',
@@ -39,7 +42,7 @@ const {
       title={title}
       description={description}
       lang={lang}
-      alternates={alternates}
+      hreflangs={hreflangs}
       canonical={canonical}
       ogImage={ogImage}
       ogType={ogType}

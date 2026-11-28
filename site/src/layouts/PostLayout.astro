@@ -18,15 +18,20 @@ interface Props {
   /** Language of the article actually shown; differs from `lang` on fallback. */
   shownLang: Lang;
   isFallback: boolean;
+  availableLangs: Lang[];
   slug: string;
   entry: CollectionEntry<'blog'>;
 }
-const { lang, shownLang, isFallback, slug, entry } = Astro.props;
+const { lang, shownLang, isFallback, availableLangs, slug, entry } = Astro.props;
 const t = useTranslations(lang);
 const { data } = entry;
 const minutes = readingTime(entry.body ?? '');
 
 const alternates = Object.fromEntries(LANGS.map((code) => [code, `/${code}/blog/${slug}/`]));
+// hreflang only for real translations, and never on a fallback page (its canonical is elsewhere).
+const hreflangs = isFallback
+  ? {}
+  : Object.fromEntries(availableLangs.map((code) => [code, `/${code}/blog/${slug}/`]));
 const canonicalPath = `/${shownLang}/blog/${slug}/`;
 const canonicalUrl = new URL(canonicalPath, Astro.site).href;
 ---
@@ -36,6 +41,7 @@ const canonicalUrl = new URL(canonicalPath, Astro.site).href;
   description={data.description}
   lang={lang}
   alternates={alternates}
+  hreflangs={hreflangs}
   canonical={canonicalPath}
   ogType="article"
 >

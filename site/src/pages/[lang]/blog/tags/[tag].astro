@@ -3,7 +3,7 @@ import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import PostCard from '../../../../components/PostCard.astro';
 import { LANGS, type Lang } from '../../../../i18n/config';
 import { useTranslations } from '../../../../i18n/utils';
-import { getBlogGroup, listPosts } from '../../../../lib/blog';
+import { getBlogGroup, listPosts, postsWithTag } from '../../../../lib/blog';
 import { slugifyTag } from '../../../../lib/tags';
 
 export async function getStaticPaths() {
@@ -18,15 +18,11 @@ export async function getStaticPaths() {
       }
     }
   }
-  const hasTag = (slug: string, tagSlug: string) =>
-    Object.values(group.get(slug) ?? {}).some((entry) =>
-      entry.data.tags.some((tag) => slugifyTag(tag) === tagSlug),
-    );
   return LANGS.flatMap((lang) => {
     const posts = listPosts(group, lang);
     return [...labels].map(([tag, label]) => ({
       params: { lang, tag },
-      props: { label, posts: posts.filter((post) => hasTag(post.slug, tag)) },
+      props: { label, posts: postsWithTag(posts, tag) },
     }));
   });
 }
