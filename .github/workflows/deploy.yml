@@ -175,6 +175,8 @@ jobs:
       - name: Build
         env:
           CONTENT_FIXTURES: ''
+          # Cookieless audience tool (Umami Cloud); empty means no script in the build.
+          PUBLIC_ANALYTICS_ID: ${{ vars.PUBLIC_ANALYTICS_ID }}
         run: pnpm build
       - name: Check dist has no localhost URL or fixture content
         run: |
