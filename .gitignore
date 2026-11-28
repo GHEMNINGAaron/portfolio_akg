@@ -12,3 +12,12 @@ test-results/
 !.env.example
 .DS_Store
 .lighthouseci/
+
+# infra (Terraform)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log

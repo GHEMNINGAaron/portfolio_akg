@@ -1,0 +1,3 @@
+state_bucket_name = "REPLACE-with-a-globally-unique-state-bucket-name"
+site_bucket_name  = "REPLACE-with-the-site-bucket-name"
+domain_name       = "REPLACE-with-your-domain.example"
