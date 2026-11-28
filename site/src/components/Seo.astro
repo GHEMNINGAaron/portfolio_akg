@@ -1,0 +1,38 @@
+---
+import { DEFAULT_LANG, LANGS, type Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  alternates: Partial<Record<Lang, string>>;
+  canonical: string;
+  ogImage: string;
+  ogType: 'website' | 'article';
+}
+const { title, description, lang, alternates, canonical, ogImage, ogType } = Astro.props;
+const t = useTranslations(lang);
+const abs = (path: string) => new URL(path, Astro.site).href;
+const defaultAlternate = alternates[DEFAULT_LANG];
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={abs(canonical)} />
+{LANGS.map((code) => {
+  const href = alternates[code];
+  return href === undefined ? null : <link rel="alternate" hreflang={code} href={abs(href)} />;
+})}
+{defaultAlternate && <link rel="alternate" hreflang="x-default" href={abs(defaultAlternate)} />}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:type" content={ogType} />
+<meta property="og:url" content={abs(canonical)} />
+<meta property="og:image" content={abs(ogImage)} />
+<meta property="og:site_name" content={t('site.name')} />
+<meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={abs(ogImage)} />

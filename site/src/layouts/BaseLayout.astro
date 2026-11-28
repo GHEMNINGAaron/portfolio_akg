@@ -1,0 +1,56 @@
+---
+import '../styles/global.css';
+import { LANGS, type Lang } from '../i18n/config';
+import { getAlternatePath } from '../i18n/utils';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Seo from '../components/Seo.astro';
+import SkipLink from '../components/SkipLink.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  alternates?: Partial<Record<Lang, string>>;
+  canonical?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+}
+const {
+  title,
+  description,
+  lang,
+  alternates = Object.fromEntries(
+    LANGS.map((code) => [code, getAlternatePath(Astro.url.pathname, code)]),
+  ),
+  canonical = alternates[lang] ?? getAlternatePath(Astro.url.pathname, lang),
+  ogImage = '/og-default.png',
+  ogType = 'website',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <Seo
+      title={title}
+      description={description}
+      lang={lang}
+      alternates={alternates}
+      canonical={canonical}
+      ogImage={ogImage}
+      ogType={ogType}
+    />
+  </head>
+  <body>
+    <SkipLink lang={lang} />
+    <Header lang={lang} alternates={alternates} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

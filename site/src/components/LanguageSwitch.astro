@@ -1,0 +1,44 @@
+---
+import { LANGS, type Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  alternates: Partial<Record<Lang, string>>;
+}
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const items = LANGS.flatMap((code) => {
+  const href = alternates[code];
+  return href === undefined ? [] : [{ code, href }];
+});
+---
+
+<ul class="lang-switch" aria-label={t('lang.switch')}>
+  {items.map(({ code, href }) => (
+    <li>
+      <a href={href} hreflang={code} lang={code} aria-current={code === lang ? 'true' : undefined}>
+        {code.toUpperCase()}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .lang-switch {
+    display: flex;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: var(--s-1) var(--s-2);
+  }
+  a[aria-current='true'] {
+    color: var(--ink);
+    font-weight: 700;
+  }
+</style>

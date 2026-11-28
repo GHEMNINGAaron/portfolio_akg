@@ -1,0 +1,69 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations, type UiKey } from '../i18n/utils';
+import LanguageSwitch from './LanguageSwitch.astro';
+
+interface Props {
+  lang: Lang;
+  alternates: Partial<Record<Lang, string>>;
+}
+const { lang, alternates } = Astro.props;
+const t = useTranslations(lang);
+const links: { path: string; label: UiKey }[] = [
+  { path: '', label: 'nav.home' },
+  { path: 'parcours/', label: 'nav.journey' },
+  { path: 'projets/', label: 'nav.projects' },
+  { path: 'certifications/', label: 'nav.certifications' },
+  { path: 'blog/', label: 'nav.blog' },
+  { path: 'contact/', label: 'nav.contact' },
+];
+---
+
+<header class="site-header">
+  <a class="brand" href={`/${lang}/`}>
+    agk_
+  </a>
+  <nav aria-label={t('a11y.mainNav')}>
+    <ul>
+      {links.map(({ path, label }) => (
+        <li>
+          <a href={`/${lang}/${path}`}>{t(label)}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <LanguageSwitch lang={lang} alternates={alternates} />
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-5);
+    padding: var(--s-4) var(--s-5);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    font-family: var(--f-mono);
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+</style>

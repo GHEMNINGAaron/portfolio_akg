@@ -1,13 +1,24 @@
 ---
+import { DEFAULT_LANG } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+const t = useTranslations(DEFAULT_LANG);
+const target = `/${DEFAULT_LANG}/`;
 ---
 
-<html lang="fr">
+<!doctype html>
+<html lang={DEFAULT_LANG}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
-    <title>Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={new URL(target, Astro.site).href} />
+    <meta name="robots" content="noindex" />
+    <title>{t('site.name')}</title>
   </head>
   <body>
-    <h1>Portfolio</h1>
+    <p>
+      <a href={target}>{t('nav.home')}</a>
+    </p>
   </body>
 </html>

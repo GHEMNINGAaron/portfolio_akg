@@ -1,0 +1,87 @@
+/* Portfolio d'Aaron · design system validé le 27/11/2026
+ * À copier tel quel dans site/src/styles/tokens.css (tâche 10 du plan).
+ * Thème : suit le système ; data-theme="light|dark" sur <html> force un thème.
+ * Polices (auto-hébergées via @fontsource) : Anybody (titres, 700–900, largeur 50–150),
+ * Instrument Serif italique (intertitres), Instrument Sans (texte), Martian Mono (technique).
+ */
+:root {
+  /* Couleurs, thème clair « vendredi après-midi » */
+  --paper: #f8f1e3; /* fond de page, sable chaud */
+  --surface: #fffbf3; /* cartes claires, champs */
+  --ink: #2b2f22; /* texte principal, olive nuit */
+  --muted: #5f6152; /* texte secondaire */
+  --line: #e0d5be; /* filets, bordures */
+  --pine: #56633f; /* blocs mousse pleine largeur */
+  --pine-ink: #fbf4e6; /* texte sur mousse */
+  --pine-line: #6f7c57;
+  --deep: #2b2f22; /* grandes cartes sombres */
+  --deep-ink: #f8ebd3; /* texte sur cartes sombres */
+  --tint: #f3e3c4; /* boîte de navigation, fonds doux */
+  --signal: #f2c27a; /* surlignage ambre, focus, bandeau CTA */
+  --signal-ink: #8a5300; /* accent en texte sur sable (AA 5,4:1) */
+  --ok: #3f7a3a; /* étape réussie */
+  --fail: #b83a26; /* étape en échec */
+  --dot: rgba(43, 47, 34, 0.1);
+  /* Typo */
+  --f-display: 'Anybody', 'Archivo Black', 'Arial Black', Impact, sans-serif;
+  --f-kicker: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --f-body: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  --f-mono: 'Martian Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  /* Espacements (base 4) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  /* Rayons */
+  --r-0: 0;
+  --r-1: 2px;
+  --r-2: 6px;
+  --r-pill: 999px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #1b1d16;
+    --surface: #24271d;
+    --ink: #f3ebda;
+    --muted: #b3ae9c;
+    --line: #3a3d30;
+    --pine: #3b4530;
+    --pine-ink: #f3ebda;
+    --pine-line: #55613f;
+    --deep: #121410;
+    --deep-ink: #f3ebda;
+    --tint: #2c2f23;
+    --signal: #f2c27a;
+    --signal-ink: #f2c27a;
+    --ok: #8bc57a;
+    --fail: #f08a6c;
+    --dot: rgba(243, 235, 218, 0.06);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --paper: #1b1d16;
+  --surface: #24271d;
+  --ink: #f3ebda;
+  --muted: #b3ae9c;
+  --line: #3a3d30;
+  --pine: #3b4530;
+  --pine-ink: #f3ebda;
+  --pine-line: #55613f;
+  --deep: #121410;
+  --deep-ink: #f3ebda;
+  --tint: #2c2f23;
+  --signal: #f2c27a;
+  --signal-ink: #f2c27a;
+  --ok: #8bc57a;
+  --fail: #f08a6c;
+  --dot: rgba(243, 235, 218, 0.06);
+  color-scheme: dark;
+}
