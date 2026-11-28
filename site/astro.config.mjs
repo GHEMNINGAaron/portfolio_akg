@@ -19,7 +19,11 @@ export default defineConfig({
   integrations: [
     sitemap({
       i18n: { defaultLocale: 'fr', locales: { fr: 'fr-FR', en: 'en-US' } },
-      filter: (page) => !fallbacks.has(new URL(page).pathname.replace(/\/?$/, '/')),
+      // `/` is a noindex redirect page, so it stays out of the sitemap.
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        return pathname !== '/' && !fallbacks.has(pathname.replace(/\/?$/, '/'));
+      },
     }),
   ],
 });

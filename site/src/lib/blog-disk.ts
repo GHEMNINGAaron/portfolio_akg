@@ -1,13 +1,13 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse } from 'yaml';
 import { LANGS, type Lang } from '../i18n/config';
 import { fallbackPaths, slugFromId } from './blog';
 
-const DRAFT = /^draft:\s*true\s*$/m;
-
 function isPublished(file: string): boolean {
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(readFileSync(file, 'utf8'))?.[1] ?? '';
-  return !DRAFT.test(frontmatter);
+  const data: unknown = parse(frontmatter);
+  return !(typeof data === 'object' && data !== null && 'draft' in data && data.draft === true);
 }
 
 /**

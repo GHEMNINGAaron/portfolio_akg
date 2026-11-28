@@ -21,7 +21,7 @@ test('pages advertise the feed of their own language', async ({ page }) => {
   await page.goto('/en/');
   await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute(
     'href',
-    '/en/rss.xml',
+    'http://localhost:4321/en/rss.xml',
   );
 });
 
@@ -36,6 +36,8 @@ test('sitemap carries hreflang alternates, without fallback pages or drafts', as
   expect(sm).toContain('/en/blog/only-en/');
   expect(sm).not.toContain('/fr/blog/only-en/');
   expect(sm).not.toContain('brouillon');
+  expect(sm).not.toContain('<loc>http://localhost:4321/</loc>');
+  expect(sm).not.toContain('hreflang="fr-FR" href="http://localhost:4321/"');
 });
 
 test('robots.txt points to the sitemap index', async ({ request }) => {
