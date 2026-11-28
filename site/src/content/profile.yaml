@@ -29,7 +29,7 @@ main:
     - category:
         fr: Développement
         en: Dev
-      items: [Java / Spring Boot, Python / FastAPI, TypeScript / Node.js, React, Angular, SQL, Bash]
+      items: [Java / Spring Boot, Python / FastAPI, JavaScript / Node.js, React, Angular, SQL, Bash]
   links:
     email: aaronlaurent.ghemning@gmail.com
     linkedin: https://www.linkedin.com/in/ghemning-aaron
