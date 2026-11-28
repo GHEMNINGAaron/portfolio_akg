@@ -95,6 +95,8 @@ jobs:
         working-directory: site
     steps:
       - name: Require repository variables
+        # Runs before checkout: the default working directory (site) does not exist yet.
+        working-directory: .
         env:
           AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           SITE_BUCKET: ${{ vars.SITE_BUCKET }}
@@ -117,19 +119,21 @@ jobs:
       # lint/tests/build: steps of the `pr` run of the merged pull request (single job, unnamed run steps
       # are called "Run <command>"); plan: `terraform plan` step of that pull request's infra-plan run;
       # deploy: `site` job of the last successful deploy run.
+      # Best-effort: timing is cosmetic, so no failure here may block a deployment.
       - name: Collect pipeline durations
         id: durations
+        continue-on-error: true
         run: |
-          set -euo pipefail
+          set -uo pipefail
           lint=0; tests=0; build=0; plan=0; deploy=0
           # Seconds spent in the steps (or jobs) of a run JSON whose name matches the regex.
           steps_sec() {
             echo "$1" | jq --arg re "$2" '[.jobs[].steps[]? | select(.name | test($re)) | select(.startedAt and .completedAt)
-              | ((.completedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))] | add // 0'
+              | ((.completedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))] | add // 0' 2>/dev/null || echo 0
           }
           jobs_sec() {
             echo "$1" | jq --arg re "$2" '[.jobs[] | select(.name | test($re)) | select(.startedAt and .completedAt)
-              | ((.completedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))] | add // 0'
+              | ((.completedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))] | add // 0' 2>/dev/null || echo 0
           }
           last_run() {
             gh run list --workflow "$1" --commit "$2" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true
@@ -138,19 +142,19 @@ jobs:
           if [ -n "$head_sha" ]; then
             run_id=$(last_run pr.yml "$head_sha")
             if [ -n "$run_id" ]; then
-              pr_run=$(gh run view "$run_id" --json jobs)
+              pr_run=$(gh run view "$run_id" --json jobs || echo '{"jobs":[]}')
               lint=$(steps_sec "$pr_run" '^Run pnpm (lint|format:check|lint:md|check|check:content)$')
               tests=$(steps_sec "$pr_run" '^Run pnpm (test|test:e2e)$')
               build=$(steps_sec "$pr_run" '^Run pnpm build$')
             fi
             run_id=$(last_run infra-plan.yml "$head_sha")
             if [ -n "$run_id" ]; then
-              plan=$(steps_sec "$(gh run view "$run_id" --json jobs)" '^terraform plan$')
+              plan=$(steps_sec "$(gh run view "$run_id" --json jobs || echo '{"jobs":[]}')" '^terraform plan$')
             fi
           fi
           run_id=$(gh run list --workflow deploy.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
           if [ -n "$run_id" ]; then
-            deploy=$(jobs_sec "$(gh run view "$run_id" --json jobs)" '^build and publish site$')
+            deploy=$(jobs_sec "$(gh run view "$run_id" --json jobs || echo '{"jobs":[]}')" '^build and publish site$')
           fi
           {
             echo "lint=$lint"
@@ -161,11 +165,11 @@ jobs:
           } >> "$GITHUB_OUTPUT"
       - name: Write deploy info
         env:
-          DURATION_LINT: ${{ steps.durations.outputs.lint }}
-          DURATION_TESTS: ${{ steps.durations.outputs.tests }}
-          DURATION_BUILD: ${{ steps.durations.outputs.build }}
-          DURATION_PLAN: ${{ steps.durations.outputs.plan }}
-          DURATION_DEPLOY: ${{ steps.durations.outputs.deploy }}
+          DURATION_LINT: ${{ steps.durations.outputs.lint || '0' }}
+          DURATION_TESTS: ${{ steps.durations.outputs.tests || '0' }}
+          DURATION_BUILD: ${{ steps.durations.outputs.build || '0' }}
+          DURATION_PLAN: ${{ steps.durations.outputs.plan || '0' }}
+          DURATION_DEPLOY: ${{ steps.durations.outputs.deploy || '0' }}
         run: pnpm tsx scripts/write-deploy-info.ts
       # Fresh production build: CONTENT_FIXTURES is never set here.
       - name: Build
