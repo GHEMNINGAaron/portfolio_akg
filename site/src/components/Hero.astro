@@ -1,35 +1,105 @@
 ---
 import type { Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/utils';
+import Button from './Button.astro';
+import Mascot from './Mascot.astro';
 
 interface Props {
   lang: Lang;
   tagline: string;
   subtitle: string;
-  bio: string;
   cvHref: string;
 }
-const { lang, tagline, subtitle, bio, cvHref } = Astro.props;
+const { lang, tagline, subtitle, cvHref } = Astro.props;
 const t = useTranslations(lang);
+
+// One line per sentence; the first occurrence of the highlight word gets the amber marker.
+const markWord = t('hero.markWord');
+let marked = false;
+const lines = tagline.split(/(?<=\.)\s+/).map((line) => {
+  const at = marked ? -1 : line.indexOf(markWord);
+  if (at === -1) return { before: line, mark: '', after: '' };
+  marked = true;
+  return {
+    before: line.slice(0, at),
+    mark: markWord,
+    after: line.slice(at + markWord.length),
+  };
+});
 ---
 
-<section class="hero">
-  <h1>{tagline}</h1>
-  <p class="subtitle">{subtitle}</p>
-  <p>{bio}</p>
-  <p>
-    <a class="cv" href={cvHref} download>
-      {t('cta.downloadCv')}
-    </a>
-  </p>
+<section class="in hero">
+  <div>
+    <Mascot lang={lang} />
+  </div>
+  <div>
+    <h1 class="display-xl">
+      {lines.map(({ before, mark, after }, i) => (
+        <Fragment>
+          {i > 0 && <br />}
+          {before}
+          {mark && <span class="s-mark">{mark}</span>}
+          {after}
+          {i < lines.length - 1 && ' '}
+        </Fragment>
+      ))}
+    </h1>
+    <p class="subtitle">{subtitle}</p>
+    <div class="ctas">
+      <Button variant="primary" href={cvHref} arrow="down" download>
+        {t('cta.downloadCv')}
+      </Button>
+      <Button href={`/${lang}/projets/`} arrow="right">
+        {t('cta.viewProjects')}
+      </Button>
+    </div>
+  </div>
 </section>
 
 <style>
   .hero {
-    padding: var(--s-6) 0;
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.5fr);
+    gap: clamp(24px, 4cqi, 56px);
+    align-items: center;
+    padding-block: clamp(32px, 6cqi, 80px) clamp(32px, 5cqi, 64px);
+  }
+  .hero > div {
+    min-width: 0;
+  }
+  h1 {
+    margin: 0 0 var(--s-5);
+  }
+  .s-mark {
+    padding: 0 0.05em;
+    background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 90% / 100% 40%;
+    color: inherit;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .s-mark {
+      background-size: 0 40%;
+      animation: paint 0.9s 0.5s var(--ease) forwards;
+    }
+  }
+  @keyframes paint {
+    to {
+      background-size: 100% 40%;
+    }
   }
   .subtitle {
-    font-family: var(--f-mono);
+    max-width: 52ch;
+    margin: 0 0 var(--s-6);
     color: var(--muted);
+    font-size: clamp(17px, 2cqi, 20px);
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+  }
+  @container (max-width: 860px) {
+    .hero {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

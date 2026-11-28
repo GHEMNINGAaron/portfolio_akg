@@ -26,19 +26,26 @@ const items = LANGS.flatMap((code) => {
 
 <style>
   .lang-switch {
-    display: flex;
-    gap: var(--s-2);
+    display: inline-flex;
     margin: 0;
     padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-1);
+    font-family: var(--f-mono);
+    font-size: 11px;
     list-style: none;
   }
   a {
+    display: block;
+    padding: 5px 8px;
     color: var(--muted);
     text-decoration: none;
-    padding: var(--s-1) var(--s-2);
+  }
+  a:hover {
+    color: var(--ink);
   }
   a[aria-current='true'] {
-    color: var(--ink);
-    font-weight: 700;
+    background: var(--ink);
+    color: var(--paper);
   }
 </style>

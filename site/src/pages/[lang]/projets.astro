@@ -22,7 +22,16 @@ const projects = (await getCollection('projects')).sort(
   lang={lang}
 >
   <h1>{t('nav.projects')}</h1>
-  {projects.map((project) => (
-    <ProjectCard lang={lang} project={project.data} />
-  ))}
+  <div class="projects">
+    {projects.map((project) => (
+      <ProjectCard lang={lang} project={project.data} headingLevel={2} />
+    ))}
+  </div>
 </BaseLayout>
+
+<style>
+  .projects {
+    display: grid;
+    gap: var(--s-4);
+  }
+</style>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import anybodyUrl from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
 import { LANGS, type Lang } from '../i18n/config';
 import { getAlternatePath } from '../i18n/utils';
 import Footer from '../components/Footer.astro';
@@ -17,6 +18,8 @@ interface Props {
   canonical?: string;
   ogImage?: string;
   ogType?: 'website' | 'article';
+  /** Full-bleed page: sections handle their own gutters instead of `main` being a padded column. */
+  bleed?: boolean;
 }
 const {
   title,
@@ -29,6 +32,7 @@ const {
   canonical = alternates[lang] ?? getAlternatePath(Astro.url.pathname, lang),
   ogImage = '/og-default.png',
   ogType = 'website',
+  bleed = false,
 } = Astro.props;
 ---
 
@@ -38,6 +42,7 @@ const {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={anybodyUrl} as="font" type="font/woff2" crossorigin />
     <Seo
       title={title}
       description={description}
@@ -50,10 +55,12 @@ const {
   </head>
   <body>
     <SkipLink lang={lang} />
-    <Header lang={lang} alternates={alternates} />
-    <main id="main" tabindex="-1">
-      <slot />
-    </main>
-    <Footer lang={lang} />
+    <div class="site">
+      <Header lang={lang} alternates={alternates} />
+      <main id="main" class:list={{ in: !bleed }} tabindex="-1">
+        <slot />
+      </main>
+      <Footer lang={lang} />
+    </div>
   </body>
 </html>

@@ -46,6 +46,8 @@ export const projectSchema = z.object({
   highlights: z.array(localized),
   stack: z.array(z.string()),
   links: z.object({ github: z.url().optional(), demo: z.url().optional() }),
+  /** Optional terminal excerpt shown on the card: `$ ` lines are commands, others are output. */
+  terminal: z.string().optional(),
   featured: z.boolean().default(false),
   order: z.number().optional(),
 });

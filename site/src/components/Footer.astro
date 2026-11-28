@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/utils';
+import deploy from '../data/last-deploy.json';
 
 interface Props {
   lang: Lang;
@@ -8,25 +9,42 @@ interface Props {
 const t = useTranslations(Astro.props.lang);
 ---
 
-<footer class="site-footer">
+<footer class="in site-footer">
   <p>
     <span>
       © {new Date().getFullYear()} {t('site.name')}
     </span>
-    ·<a href="https://github.com/GHEMNINGAaron/portfolio_akg">{t('footer.source')}</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://github.com/GHEMNINGAaron/portfolio_akg">{t('footer.source')}</a>
+  </p>
+  <p>
+    {t('footer.build')} <b>{deploy.sha}</b>
   </p>
 </footer>
 
 <style>
   .site-footer {
-    padding: var(--s-5);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-block: var(--s-6);
     border-top: 1px solid var(--line);
     color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: 11px;
   }
   p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
     margin: 0;
   }
   a {
     color: var(--ink);
+  }
+  b {
+    color: var(--ok);
+    font-weight: 500;
   }
 </style>

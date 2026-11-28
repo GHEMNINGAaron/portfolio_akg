@@ -1,0 +1,95 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+}
+const t = useTranslations(Astro.props.lang);
+---
+
+<svg class="mascot" viewBox="0 0 300 330" role="img" aria-label={t('mascot.label')}>
+  <defs>
+    <mask id="crescent">
+      <rect width="300" height="330" fill="#fff"></rect>
+      <circle cx="205" cy="125" r="104" fill="#000"></circle>
+    </mask>
+  </defs>
+  <circle cx="140" cy="175" r="122" fill="currentColor" mask="url(#crescent)"></circle>
+  <path
+    d="M58 182q17 13 34 0"
+    fill="none"
+    stroke="var(--paper)"
+    stroke-width="7"
+    stroke-linecap="round"
+  ></path>
+  <circle cx="66" cy="214" r="10" fill="var(--signal)" opacity=".8"></circle>
+  <g font-family="Anybody, Arial Black, sans-serif" font-weight="900" fill="var(--signal-ink)">
+    <text class="z" x="190" y="96" font-size="30">
+      Z
+    </text>
+    <text class="z z2" x="220" y="62" font-size="40">
+      Z
+    </text>
+    <text class="z z3" x="254" y="28" font-size="52">
+      Z
+    </text>
+  </g>
+  <g transform="translate(112 290)">
+    <rect width="176" height="34" fill="var(--signal)"></rect>
+    <text
+      x="88"
+      y="22"
+      text-anchor="middle"
+      font-family="Martian Mono, monospace"
+      font-size="12"
+      fill="var(--deep)"
+    >
+      {t('mascot.status')}
+    </text>
+  </g>
+</svg>
+
+<style>
+  .mascot {
+    display: block;
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .z {
+      animation: zz 3.2s var(--ease) infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .z2 {
+      animation-delay: 0.6s;
+    }
+    .z3 {
+      animation-delay: 1.2s;
+    }
+  }
+  @keyframes zz {
+    0% {
+      opacity: 0;
+      transform: translate(0, 8px);
+    }
+    30% {
+      opacity: 1;
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(6px, -10px);
+    }
+  }
+  @container (max-width: 860px) {
+    .mascot {
+      max-width: 200px;
+    }
+  }
+</style>

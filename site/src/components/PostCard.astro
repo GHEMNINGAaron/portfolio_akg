@@ -9,40 +9,86 @@ import TagList from './TagList.astro';
 interface Props {
   lang: Lang;
   post: PostRef;
+  /** Heading level of the title, so a page never skips a level. */
+  headingLevel?: 2 | 3 | 4;
 }
-const { lang, post } = Astro.props;
+const { lang, post, headingLevel = 2 } = Astro.props;
 const t = useTranslations(lang);
 const { data, body } = post.entry;
 const minutes = readingTime(body ?? '');
+const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 ---
 
-<article class="card" lang={post.lang}>
-  <h2>
-    <a href={`/${lang}/blog/${post.slug}/`}>{data.title}</a>
-  </h2>
-  <p class="meta">
-    <time datetime={toIsoMonth(data.pubDate)}>{formatMonthYear(data.pubDate, lang)}</time>
-    {' · '}
-    {t('blog.readingTime').replace('{n}', String(minutes))}
-  </p>
-  <p>{data.description}</p>
-  <TagList lang={lang} tags={data.tags} />
+<article class="post" lang={post.lang}>
+  <time datetime={toIsoMonth(data.pubDate)}>{formatMonthYear(data.pubDate, lang)}</time>
+  <div>
+    <Heading>
+      <a href={`/${lang}/blog/${post.slug}/`}>{data.title}</a>
+    </Heading>
+    <p class="description">{data.description}</p>
+    <TagList lang={lang} tags={data.tags} />
+  </div>
+  <span class="rt">{t('blog.readingTime').replace('{n}', String(minutes))}</span>
 </article>
 
 <style>
-  .card {
-    padding: var(--s-4);
-    border: 1px solid var(--line);
-    margin-bottom: var(--s-4);
+  .post {
+    position: relative;
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) auto;
+    gap: var(--s-5);
+    align-items: baseline;
+    padding: var(--s-5) 0;
+    border-top: 1px solid var(--line);
   }
-  h2 {
-    margin: 0;
-    font-size: 1.25rem;
+  .post:last-child {
+    border-bottom: 1px solid var(--line);
   }
-  h2 a {
-    color: var(--ink);
-  }
-  .meta {
+  time,
+  .rt {
     color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: 11px;
+  }
+  h2,
+  h3,
+  h4 {
+    margin: 0 0 4px;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  /* The whole row is clickable: the title link stretches over it, tags stay above. */
+  h2 a::after,
+  h3 a::after,
+  h4 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .post:hover a {
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+  .description {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  @container (max-width: 560px) {
+    .post {
+      grid-template-columns: 1fr;
+      gap: var(--s-2);
+    }
+    .rt {
+      display: none;
+    }
   }
 </style>

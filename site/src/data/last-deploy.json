@@ -1,0 +1,48 @@
+{
+  "sha": "a3f9c1e",
+  "totalSec": 110,
+  "lighthouse": null,
+  "deployedAt": "2026-12-05T17:04:00Z",
+  "steps": [
+    {
+      "id": "lint",
+      "label": {
+        "fr": "lint · astro check",
+        "en": "lint · astro check"
+      },
+      "sec": 14
+    },
+    {
+      "id": "tests",
+      "label": {
+        "fr": "tests",
+        "en": "tests"
+      },
+      "sec": 48
+    },
+    {
+      "id": "build",
+      "label": {
+        "fr": "build",
+        "en": "build"
+      },
+      "sec": 22
+    },
+    {
+      "id": "plan",
+      "label": {
+        "fr": "terraform plan",
+        "en": "terraform plan"
+      },
+      "sec": 9
+    },
+    {
+      "id": "deploy",
+      "label": {
+        "fr": "s3 + cloudfront",
+        "en": "s3 + cloudfront"
+      },
+      "sec": 17
+    }
+  ]
+}

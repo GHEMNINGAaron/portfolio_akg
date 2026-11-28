@@ -1,0 +1,53 @@
+---
+const dots = Array.from({ length: 60 }, (_, i) => i);
+---
+
+<div class="trail" aria-hidden="true">
+  {dots.map((i) => (
+    <i style={`--i:${i}`} />
+  ))}
+</div>
+
+<style>
+  .trail {
+    display: flex;
+    gap: clamp(10px, 2cqi, 22px);
+    align-items: center;
+    padding-block: var(--s-5);
+    overflow: hidden;
+    view-timeline: --trail block;
+  }
+  i {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+  }
+  i:nth-child(3n) {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+  /* Dots appear one after the other: on scroll where supported, on load otherwise. */
+  @media (prefers-reduced-motion: no-preference) {
+    i {
+      animation: dotin 0.5s var(--ease) both;
+      animation-delay: calc(var(--i) * 35ms);
+    }
+    @supports (animation-timeline: view()) {
+      i {
+        animation-delay: 0s;
+        animation-duration: 1ms;
+        animation-timeline: --trail;
+        animation-timing-function: linear;
+        animation-range: entry calc(var(--i) * 0.9%) entry calc(var(--i) * 0.9% + 40%);
+      }
+    }
+  }
+  @keyframes dotin {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+  }
+</style>

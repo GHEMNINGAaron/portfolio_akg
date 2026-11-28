@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../i18n/config';
 import { localize } from '../i18n/utils';
+import Tag from './Tag.astro';
 
 interface Props {
   lang: Lang;
@@ -9,20 +10,64 @@ interface Props {
 const { lang, skills } = Astro.props;
 ---
 
-<dl class="skills">
+<div class="stack">
   {skills.map((skill) => (
     <div>
-      <dt>{localize(skill.category, lang)}</dt>
-      <dd>{skill.items.join(', ')}</dd>
+      <h3 class="kicker">{localize(skill.category, lang)}</h3>
+      <ul>
+        {skill.items.map((item) => (
+          <li>
+            <Tag>{item}</Tag>
+          </li>
+        ))}
+      </ul>
     </div>
   ))}
-</dl>
+</div>
 
 <style>
-  dt {
-    font-weight: 700;
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 2px solid var(--ink);
   }
-  dd {
+  .stack > div {
+    min-width: 0;
+    padding: var(--s-5) var(--s-4) var(--s-5) 0;
+    border-right: 1px solid var(--line);
+  }
+  .stack > div + div {
+    padding-left: var(--s-4);
+  }
+  .stack > div:last-child {
+    border-right: 0;
+  }
+  h3 {
     margin: 0 0 var(--s-3);
+    font-size: 26px;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @container (max-width: 860px) {
+    .stack {
+      grid-template-columns: 1fr 1fr;
+    }
+    .stack > div,
+    .stack > div + div {
+      padding-left: 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+  }
+  @container (max-width: 560px) {
+    .stack {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

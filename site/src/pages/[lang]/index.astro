@@ -1,12 +1,17 @@
 ---
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import About from '../../components/About.astro';
+import CommitTrail from '../../components/CommitTrail.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import DeployStrip from '../../components/DeployStrip.astro';
 import Hero from '../../components/Hero.astro';
+import PostCard from '../../components/PostCard.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import SectionHead from '../../components/SectionHead.astro';
 import SkillList from '../../components/SkillList.astro';
 import { LANGS, type Lang } from '../../i18n/config';
 import { localize, useTranslations } from '../../i18n/utils';
-import { formatMonthYear, toIsoMonth } from '../../lib/format-date';
 import { getBlogGroup, listPosts } from '../../lib/blog';
 
 export function getStaticPaths() {
@@ -24,39 +29,63 @@ const projects = (await getCollection('projects'))
 const posts = listPosts(await getBlogGroup(), lang).slice(0, 3);
 ---
 
-<BaseLayout title={t('site.name')} description={localize(data.subtitle, lang)} lang={lang}>
+<BaseLayout title={t('site.name')} description={localize(data.subtitle, lang)} lang={lang} bleed>
   <Hero
     lang={lang}
     tagline={localize(data.tagline, lang)}
     subtitle={localize(data.subtitle, lang)}
-    bio={localize(data.bio, lang)}
     cvHref={data.cv[lang]}
   />
-  <section aria-labelledby="skills-title">
-    <h2 id="skills-title">{t('home.skills')}</h2>
-    <SkillList lang={lang} skills={data.skills} />
-  </section>
+  <DeployStrip lang={lang} />
   {projects.length > 0 && (
-    <section aria-labelledby="projects-title">
-      <h2 id="projects-title">{t('home.featuredProjects')}</h2>
-      {projects.map((project) => (
-        <ProjectCard lang={lang} project={project.data} />
-      ))}
+    <section class="sec pine" aria-labelledby="projects-title">
+      <div class="in">
+        <SectionHead
+          id="projects-title"
+          kicker={t('home.featuredProjects')}
+          title={t('home.projects.title')}
+          linkHref={`/${lang}/projets/`}
+          linkLabel={t('cta.allProjects')}
+        />
+        <div class="grid-2">
+          {projects.map((project) => (
+            <ProjectCard lang={lang} project={project.data} dark showHighlights={false} />
+          ))}
+        </div>
+      </div>
     </section>
   )}
+  <section class="sec" aria-labelledby="skills-title">
+    <div class="in">
+      <SectionHead id="skills-title" kicker={t('home.skills')} title={t('home.skills.title')} />
+      <SkillList lang={lang} skills={data.skills} />
+      <CommitTrail />
+      <About lang={lang} bio={localize(data.bio, lang)} />
+    </div>
+  </section>
   {posts.length > 0 && (
-    <section aria-labelledby="posts-title">
-      <h2 id="posts-title">{t('blog.latest')}</h2>
-      <ul>
-        {posts.map(({ slug, entry }) => (
-          <li>
-            <a href={`/${lang}/blog/${slug}/`}>{entry.data.title}</a>
-            <time datetime={toIsoMonth(entry.data.pubDate)}>
-              {formatMonthYear(entry.data.pubDate, lang)}
-            </time>
-          </li>
-        ))}
-      </ul>
+    <section class="sec posts" aria-labelledby="posts-title">
+      <div class="in">
+        <SectionHead
+          id="posts-title"
+          kicker={t('home.posts.kicker')}
+          title={t('blog.latest')}
+          linkHref={`/${lang}/blog/`}
+          linkLabel={t('cta.allPosts')}
+        />
+        <div>
+          {posts.map((post) => (
+            <PostCard lang={lang} post={post} headingLevel={3} />
+          ))}
+        </div>
+      </div>
     </section>
   )}
+  <CtaBand lang={lang} cvHref={data.cv[lang]} />
 </BaseLayout>
+
+<style>
+  .posts {
+    padding-top: 0;
+  }
+</style>

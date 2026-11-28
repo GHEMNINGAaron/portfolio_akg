@@ -15,9 +15,13 @@ for (const lang of ['fr', 'en']) {
 test('home shows the tagline and a CV download link', async ({ page }) => {
   await page.goto('/fr/');
   await expect(page.getByText('Livrer le vendredi. Dormir le vendredi.')).toBeVisible();
-  const cv = page.getByRole('link', { name: /CV/ });
-  await expect(cv).toHaveAttribute('href', /\/cv\/.+\.pdf$/);
-  await expect(cv).toHaveAttribute('download', '');
+  // The hero and the closing band both offer the CV.
+  const cvLinks = page.getByRole('link', { name: /CV/ });
+  await expect(cvLinks).toHaveCount(2);
+  for (const cv of await cvLinks.all()) {
+    await expect(cv).toHaveAttribute('href', /\/cv\/.+\.pdf$/);
+    await expect(cv).toHaveAttribute('download', '');
+  }
   await expect(page.locator('body')).not.toContainText(/septembre 2026|september 2026/i);
 });
 

@@ -2,6 +2,7 @@
 import type { Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/utils';
 import { slugifyTag } from '../lib/tags';
+import Tag from './Tag.astro';
 
 interface Props {
   lang: Lang;
@@ -19,7 +20,7 @@ const links = tags.flatMap((tag) => {
   <ul class="tags" aria-label={t('blog.tags')}>
     {links.map(({ tag, href }) => (
       <li>
-        <a href={href}>{tag}</a>
+        <Tag href={href}>{tag}</Tag>
       </li>
     ))}
   </ul>
@@ -29,20 +30,14 @@ const links = tags.flatMap((tag) => {
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-2);
+    gap: 6px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  a {
-    display: inline-block;
-    padding: var(--s-1) var(--s-3);
-    border: 1px solid var(--line);
-    border-radius: var(--r-pill);
-    color: var(--ink);
-    text-decoration: none;
-  }
-  a:hover {
-    background: var(--tint);
+  /* Above the stretched post link so each tag stays clickable. */
+  li {
+    position: relative;
+    z-index: 1;
   }
 </style>
