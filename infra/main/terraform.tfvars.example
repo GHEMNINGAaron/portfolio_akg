@@ -1,0 +1,6 @@
+domain_name      = "REPLACE-with-your-domain.example"
+site_bucket_name = "REPLACE-with-the-site-bucket-name"
+budget_email     = "REPLACE-with-your-address@example.com"
+
+# budget_limit_usd  = 5
+# analytics_origins = ["https://REPLACE-analytics-host.example"]
