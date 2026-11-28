@@ -1,5 +1,6 @@
 const fr = {
   'nav.home': 'Accueil',
+  'nav.homeLink': 'agk_, retour à l’accueil',
   'nav.journey': 'Parcours',
   'nav.projects': 'Projets',
   'nav.certifications': 'Certifications',
@@ -101,6 +102,7 @@ export type UiKey = keyof typeof fr;
 
 const en: Record<UiKey, string> = {
   'nav.home': 'Home',
+  'nav.homeLink': 'agk_, back to home',
   'nav.journey': 'Journey',
   'nav.projects': 'Projects',
   'nav.certifications': 'Certifications',

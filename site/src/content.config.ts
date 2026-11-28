@@ -12,7 +12,7 @@ export const profileSchema = z.object({
   subtitle: localized,
   bio: localized,
   skills: z.array(z.object({ category: localized, items: z.array(z.string().min(1)) })),
-  links: z.object({ email: z.email(), linkedin: z.url(), github: z.url() }),
+  links: z.object({ email: z.email(), linkedin: z.url(), github: z.url(), repo: z.url() }),
   cv: z.object({
     fr: z.string().startsWith('/cv/'),
     en: z.string().startsWith('/cv/'),
