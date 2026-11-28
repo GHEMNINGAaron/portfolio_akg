@@ -34,7 +34,8 @@ aws s3 sync "$dist" "s3://$bucket" \
   --exclude "_astro/*" \
   --cache-control "public,max-age=0,must-revalidate"
 
-# 3) Invalidate the HTML paths only (/_astro/* is immutable and never invalidated).
+# 3) Invalidate the HTML paths only (/_astro/* is immutable and never invalidated). CloudFront treats
+#    * as a wildcard only in the last position; the RSS files live under /fr/ and /en/.
 aws cloudfront create-invalidation \
   --distribution-id "$distribution_id" \
-  --paths "/" "/fr/*" "/en/*" "/404.html" "/*.xml"
+  --paths "/" "/fr/*" "/en/*" "/404.html" "/sitemap*" "/robots.txt"

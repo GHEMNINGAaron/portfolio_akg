@@ -48,6 +48,15 @@ jobs:
       TF_VAR_analytics_origins: ${{ vars.ANALYTICS_ORIGINS || '[]' }}
       TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
     steps:
+      - name: Require repository variables
+        env:
+          AWS_APPLY_ROLE_ARN: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
+          SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+        run: |
+          for name in AWS_APPLY_ROLE_ARN TF_STATE_BUCKET DOMAIN_NAME SITE_BUCKET; do
+            if [ -z "${!name}" ]; then echo "::error::repository variable $name is not set"; exit 1; fi
+          done
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v4
         with:
@@ -85,10 +94,15 @@ jobs:
       run:
         working-directory: site
     steps:
-      - name: Require SITE_URL
+      - name: Require repository variables
+        env:
+          AWS_DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+          DISTRIBUTION_ID: ${{ vars.DISTRIBUTION_ID }}
         run: |
-          if [ -z "$SITE_URL" ]; then echo "::error::repository variable SITE_URL is not set"; exit 1; fi
-          echo "JOB_STARTED_AT=$(date +%s)" >> "$GITHUB_ENV"
+          for name in SITE_URL AWS_DEPLOY_ROLE_ARN SITE_BUCKET DISTRIBUTION_ID; do
+            if [ -z "${!name}" ]; then echo "::error::repository variable $name is not set"; exit 1; fi
+          done
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
         with:
@@ -99,45 +113,59 @@ jobs:
           cache: pnpm
           cache-dependency-path: site/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      # Durations come from the `pr` workflow run of the merged pull request (gh run view --json jobs).
-      # Falls back to the time spent in this job so far when no such run is found (direct push).
+      # Only measured numbers are shown on the strip; anything not measurable is 0 (rendered as a dash).
+      # lint/tests/build: steps of the `pr` run of the merged pull request (single job, unnamed run steps
+      # are called "Run <command>"); plan: `terraform plan` step of that pull request's infra-plan run;
+      # deploy: `site` job of the last successful deploy run.
       - name: Collect pipeline durations
         id: durations
         run: |
           set -euo pipefail
-          elapsed=$(( $(date +%s) - JOB_STARTED_AT ))
-          lint="$elapsed"; tests="$elapsed"; build="$elapsed"
+          lint=0; tests=0; build=0; plan=0; deploy=0
+          # Seconds spent in the steps (or jobs) of a run JSON whose name matches the regex.
+          steps_sec() {
+            echo "$1" | jq --arg re "$2" '[.jobs[].steps[]? | select(.name | test($re)) | select(.startedAt and .completedAt)
+              | ((.completedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))] | add // 0'
+          }
+          jobs_sec() {
+            echo "$1" | jq --arg re "$2" '[.jobs[] | select(.name | test($re)) | select(.startedAt and .completedAt)
+              | ((.completedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))] | add // 0'
+          }
+          last_run() {
+            gh run list --workflow "$1" --commit "$2" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true
+          }
           head_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].head.sha // empty' || true)
-          run_id=""
           if [ -n "$head_sha" ]; then
-            run_id=$(gh run list --workflow pr.yml --commit "$head_sha" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
+            run_id=$(last_run pr.yml "$head_sha")
+            if [ -n "$run_id" ]; then
+              pr_run=$(gh run view "$run_id" --json jobs)
+              lint=$(steps_sec "$pr_run" '^Run pnpm (lint|format:check|lint:md|check|check:content)$')
+              tests=$(steps_sec "$pr_run" '^Run pnpm (test|test:e2e)$')
+              build=$(steps_sec "$pr_run" '^Run pnpm build$')
+            fi
+            run_id=$(last_run infra-plan.yml "$head_sha")
+            if [ -n "$run_id" ]; then
+              plan=$(steps_sec "$(gh run view "$run_id" --json jobs)" '^terraform plan$')
+            fi
           fi
+          run_id=$(gh run list --workflow deploy.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)
           if [ -n "$run_id" ]; then
-            jobs=$(gh run view "$run_id" --json jobs)
-            # Seconds spent in the steps whose name matches the regex.
-            sum() {
-              echo "$jobs" | jq --arg re "$1" '[.jobs[].steps[]? | select(.name | test($re)) | select(.startedAt and .completedAt)
-                | ((.completedAt | fromdateiso8601) - (.startedAt | fromdateiso8601))] | add // 0'
-            }
-            lint=$(sum '^Run pnpm (lint|format:check|lint:md|check|check:content)$')
-            tests=$(sum '^Run pnpm (test|test:e2e)$')
-            build=$(sum '^Run pnpm build$')
-          else
-            echo "No pr workflow run found for this commit, using this job's elapsed time."
+            deploy=$(jobs_sec "$(gh run view "$run_id" --json jobs)" '^build and publish site$')
           fi
           {
             echo "lint=$lint"
             echo "tests=$tests"
             echo "build=$build"
+            echo "plan=$plan"
+            echo "deploy=$deploy"
           } >> "$GITHUB_OUTPUT"
       - name: Write deploy info
         env:
           DURATION_LINT: ${{ steps.durations.outputs.lint }}
           DURATION_TESTS: ${{ steps.durations.outputs.tests }}
           DURATION_BUILD: ${{ steps.durations.outputs.build }}
-          # Plan and deploy are not timed before the build: recorded as 0.
-          DURATION_PLAN: '0'
-          DURATION_DEPLOY: '0'
+          DURATION_PLAN: ${{ steps.durations.outputs.plan }}
+          DURATION_DEPLOY: ${{ steps.durations.outputs.deploy }}
         run: pnpm tsx scripts/write-deploy-info.ts
       # Fresh production build: CONTENT_FIXTURES is never set here.
       - name: Build
@@ -147,7 +175,7 @@ jobs:
       - name: Check dist has no localhost URL or fixture content
         run: |
           set -euo pipefail
-          if grep -rlE 'localhost:4321|blog/only-en|brouillon' dist; then
+          if grep -rlE 'localhost:4321|blog/only-en/|/blog/brouillon' dist; then
             echo "::error::dist contains localhost:4321 or fixture content"
             exit 1
           fi

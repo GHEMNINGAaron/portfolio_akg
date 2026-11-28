@@ -33,6 +33,15 @@ jobs:
       TF_VAR_analytics_origins: ${{ vars.ANALYTICS_ORIGINS || '[]' }}
       TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
     steps:
+      - name: Require repository variables
+        env:
+          AWS_PLAN_ROLE_ARN: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
+          SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+        run: |
+          for name in AWS_PLAN_ROLE_ARN TF_STATE_BUCKET DOMAIN_NAME SITE_BUCKET; do
+            if [ -z "${!name}" ]; then echo "::error::repository variable $name is not set"; exit 1; fi
+          done
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v4
         with:
