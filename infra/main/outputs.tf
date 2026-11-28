@@ -4,7 +4,7 @@ output "name_servers" {
 }
 
 output "distribution_id" {
-  description = "CloudFront distribution id. Store as GitHub variable CLOUDFRONT_DISTRIBUTION_ID."
+  description = "CloudFront distribution id. Store as GitHub variable DISTRIBUTION_ID."
   value       = aws_cloudfront_distribution.site.id
 }
 

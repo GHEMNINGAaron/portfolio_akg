@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # GitHub then runs bash with -eo pipefail, so a failing plan fails the step
+
 concurrency:
   group: infra-plan-${{ github.ref }}
   cancel-in-progress: true
@@ -36,10 +40,11 @@ jobs:
       - name: Require repository variables
         env:
           AWS_PLAN_ROLE_ARN: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          BUDGET_EMAIL: ${{ secrets.BUDGET_EMAIL }}
           DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
           SITE_BUCKET: ${{ vars.SITE_BUCKET }}
         run: |
-          for name in AWS_PLAN_ROLE_ARN TF_STATE_BUCKET DOMAIN_NAME SITE_BUCKET; do
+          for name in AWS_PLAN_ROLE_ARN TF_STATE_BUCKET DOMAIN_NAME SITE_BUCKET BUDGET_EMAIL; do
             if [ -z "${!name}" ]; then echo "::error::repository variable $name is not set"; exit 1; fi
           done
       - uses: actions/checkout@v4

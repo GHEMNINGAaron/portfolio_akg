@@ -8,6 +8,10 @@ permissions:
   contents: read
 
 # Never cancel a deployment in flight: a half-applied stack or half-synced bucket is worse than a queued one.
+defaults:
+  run:
+    shell: bash # GitHub then runs bash with -eo pipefail
+
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -51,10 +55,11 @@ jobs:
       - name: Require repository variables
         env:
           AWS_APPLY_ROLE_ARN: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          BUDGET_EMAIL: ${{ secrets.BUDGET_EMAIL }}
           DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
           SITE_BUCKET: ${{ vars.SITE_BUCKET }}
         run: |
-          for name in AWS_APPLY_ROLE_ARN TF_STATE_BUCKET DOMAIN_NAME SITE_BUCKET; do
+          for name in AWS_APPLY_ROLE_ARN TF_STATE_BUCKET DOMAIN_NAME SITE_BUCKET BUDGET_EMAIL; do
             if [ -z "${!name}" ]; then echo "::error::repository variable $name is not set"; exit 1; fi
           done
       - uses: actions/checkout@v4
@@ -81,7 +86,7 @@ jobs:
     if: ${{ !cancelled() && needs.changes.result == 'success' && (needs.infra.result == 'success' || needs.infra.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment: production
+    # No environment: content deploys go live without approval. The OIDC sub is the master ref.
     permissions:
       id-token: write # OIDC token for the deploy role
       contents: read
@@ -92,6 +97,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     defaults:
       run:
+        shell: bash
         working-directory: site
     steps:
       - name: Require repository variables
@@ -175,6 +181,8 @@ jobs:
       - name: Build
         env:
           CONTENT_FIXTURES: ''
+          # Cookieless audience tool (Umami Cloud); empty means no script in the build.
+          PUBLIC_ANALYTICS_ID: ${{ vars.PUBLIC_ANALYTICS_ID }}
         run: pnpm build
       - name: Check dist has no localhost URL or fixture content
         run: |

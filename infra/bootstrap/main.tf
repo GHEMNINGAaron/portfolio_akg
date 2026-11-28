@@ -156,7 +156,7 @@ data "aws_iam_policy_document" "trust_deploy" {
     condition {
       test     = "StringEquals"
       variable = "${local.github_oidc_url}:sub"
-      values   = [local.sub_master, local.sub_production]
+      values   = [local.sub_master]
     }
   }
 }
