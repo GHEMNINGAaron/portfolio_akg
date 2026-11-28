@@ -1,18 +1,19 @@
 repos:
-  - repo: https://github.com/pre-commit/mirrors-prettier
-    rev: v3.6.2
+  # Local hooks reuse the site's installed toolchain (pnpm lockfile) so versions never drift from CI.
+  - repo: local
     hooks:
       - id: prettier
+        name: prettier
+        language: system
+        entry: pnpm --dir site exec prettier --write .
         files: ^site/
-        exclude: ^site/pnpm-lock\.yaml$
-        additional_dependencies:
-          - prettier@3.6.2
-          - prettier-plugin-astro@0.14.1
-  - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.18.1
-    hooks:
-      - id: markdownlint-cli2
-        files: ^site/src/.*\.md$
+        pass_filenames: false
+      - id: markdownlint
+        name: markdownlint
+        language: system
+        entry: pnpm --dir site lint:md
+        files: ^site/.*\.md$
+        pass_filenames: false
   - repo: https://github.com/antonbabenko/pre-commit-terraform
     rev: v1.99.5
     hooks:
