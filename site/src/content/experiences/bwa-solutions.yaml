@@ -6,10 +6,10 @@ start: 2025-05-01
 end: 2026-09-30
 summary:
   fr: Startup SaaS de pige automobile, plus de 100 000 utilisateurs actifs en production. Développement de modules métier de bout en bout et pipeline CI/CD.
-  en: Car-hailing SaaS start-up with over 100,000 active users in production. End-to-end delivery of business modules and ownership of the CI/CD pipeline.
+  en: Automotive listings-monitoring SaaS start-up with over 100,000 active users in production. End-to-end delivery of business modules and ownership of the CI/CD pipeline.
 highlights:
   - fr: 'Conçu et livré plusieurs modules métier de bout en bout (React, Node.js, PostgreSQL) : gestion des mandats, statistiques commerciales, notifications temps réel.'
-    en: Designed and delivered several business modules end to end (React, Node.js, PostgreSQL), including job management, sales statistics and real-time notifications.
+    en: Designed and delivered several business modules end to end (React, Node.js, PostgreSQL), including mandate management, sales statistics and real-time notifications.
   - fr: Développé une interface d'onboarding client autonome, réduisant de 70 % la charge du support et ramenant l'activation de plusieurs jours à quelques heures.
     en: Built a self-service client onboarding interface, cutting support workload by 70% and reducing activation from several days to a few hours.
   - fr: Conçu une synchronisation SaaS - CRM via webhooks et API REST, supprimant les incohérences de données et plusieurs heures de saisie manuelle par semaine.
