@@ -46,6 +46,8 @@ const heading = t('blog.tagged').replace('{tag}', label);
   title={`${heading} | ${t('site.name')}`}
   description={t('blog.description')}
   lang={lang}
+  hreflangs={posts.length === 0 ? {} : undefined}
+  noindex={posts.length === 0}
 >
   <PageHead kicker={t('page.kicker.blog')} title={heading} compact />
   <TagFilter lang={lang} tags={tags} current={tag} />
