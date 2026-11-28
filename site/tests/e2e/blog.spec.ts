@@ -46,7 +46,14 @@ test('unknown tag has no page', async ({ page }) => {
 test('an article missing in the requested language falls back with a banner', async ({ page }) => {
   await page.goto('/fr/blog/only-en/');
   await expect(page.getByText(/disponible qu'en anglais/)).toBeVisible();
-  await expect(page.locator('article')).toHaveAttribute('lang', 'en');
+  // WCAG 3.1.2: the article stays in the page language, only the post's own text is marked `en`.
+  await expect(page.locator('article')).not.toHaveAttribute('lang', /.*/);
+  await expect(page.locator('article h1')).toHaveAttribute('lang', 'en');
+  await expect(page.locator('article .content')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('navigation', { name: 'Sommaire' })).not.toHaveAttribute(
+    'lang',
+    /.*/,
+  );
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute(
     'href',
     /\/en\/blog\/only-en\/$/,
@@ -77,6 +84,18 @@ test('a tag that only exists on the English version shows the empty state in Fre
   await expect(page.getByText("Aucun article pour l'instant.")).toBeVisible();
   await page.goto('/en/blog/tags/divergent/');
   await expect(page.getByRole('article')).toHaveCount(1);
+});
+
+test('an empty tag page is noindex and declares no hreflang', async ({ page, request }) => {
+  await page.goto('/fr/blog/tags/divergent/');
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('link[hreflang]')).toHaveCount(0);
+  await page.goto('/en/blog/tags/divergent/');
+  await expect(page.locator('meta[name=robots]')).toHaveCount(0);
+  await expect(page.locator('link[hreflang=fr]')).toHaveCount(1);
+  const sm = await (await request.get('/sitemap-0.xml')).text();
+  expect(sm).not.toContain('/fr/blog/tags/divergent/');
+  expect(sm).toContain('/en/blog/tags/divergent/');
 });
 
 test('code blocks show the file name or the language, and the live region is server-rendered', async ({

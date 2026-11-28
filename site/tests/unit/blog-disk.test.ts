@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { fallbackPathsFromDisk } from '../../src/lib/blog-disk';
+import { emptyTagPathsFromDisk, fallbackPathsFromDisk } from '../../src/lib/blog-disk';
 
 const root = mkdtempSync(join(tmpdir(), 'blog-disk-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -32,5 +32,19 @@ describe('fallbackPathsFromDisk', () => {
     mkdirSync(join(dir, 'solo'));
     writeFileSync(join(dir, 'solo', 'fr.md'), '---\ntitle: t\ndraft: true\n---\n');
     expect(fallbackPathsFromDisk([dir])).toEqual([]);
+  });
+});
+
+describe('emptyTagPathsFromDisk', () => {
+  it('lists the tag pages of a language that has no article with that tag', () => {
+    const dir = mkdtempSync(join(root, 'tags-'));
+    const write = (folder: string, lang: string, front: string) => {
+      mkdirSync(join(dir, folder), { recursive: true });
+      writeFileSync(join(dir, folder, `${lang}.md`), `---\ntitle: t\n${front}\n---\n`);
+    };
+    write('a', 'fr', "tags: ['AWS']");
+    write('a', 'en', "tags: ['AWS', 'Only EN']");
+    write('b', 'fr', "tags: ['Draft']\ndraft: true");
+    expect(emptyTagPathsFromDisk([dir])).toEqual(['/fr/blog/tags/only-en/']);
   });
 });

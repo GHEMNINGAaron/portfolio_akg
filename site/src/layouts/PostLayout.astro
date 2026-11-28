@@ -51,23 +51,21 @@ const canonicalUrl = new URL(canonicalPath, Astro.site).href;
   canonical={canonicalPath}
   ogType="article"
 >
-  <article lang={shownLang}>
-    <PageHead title={data.title} compact>
+  <article>
+    <PageHead title={data.title} titleLang={shownLang} compact>
       <a slot="before" class="back" href={`/${lang}/blog/`} lang={lang}>
         {t('blog.backToList')}
       </a>
       <p class="meta">
         <span>
           <span class="sr-only">{t('blog.published')} </span>
-          <time datetime={toIsoMonth(data.pubDate)}>
-            {formatMonthYear(data.pubDate, shownLang)}
-          </time>
+          <time datetime={toIsoMonth(data.pubDate)}>{formatMonthYear(data.pubDate, lang)}</time>
         </span>
         {data.updatedDate && (
           <span>
             {t('blog.updated')}{' '}
             <time datetime={toIsoMonth(data.updatedDate)}>
-              {formatMonthYear(data.updatedDate, shownLang)}
+              {formatMonthYear(data.updatedDate, lang)}
             </time>
           </span>
         )}
@@ -102,7 +100,7 @@ const canonicalUrl = new URL(canonicalPath, Astro.site).href;
       )}
       <div class="body">
         {isFallback && <FallbackBanner lang={lang} shownLang={shownLang} />}
-        <div class="content">
+        <div class="content" lang={shownLang}>
           <slot />
         </div>
         <footer>

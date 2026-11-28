@@ -5,14 +5,18 @@ interface Props {
   lede?: string;
   /** Smaller title, for long headings (tag pages). */
   compact?: boolean;
+  /** Language of the title when it differs from the page language (WCAG 3.1.2). */
+  titleLang?: string;
 }
-const { kicker, title, lede, compact = false } = Astro.props;
+const { kicker, title, lede, compact = false, titleLang } = Astro.props;
 ---
 
 <header class="page-head">
   <slot name="before" />
   {kicker && <p class="kicker">{kicker}</p>}
-  <h1 class:list={{ compact }}>{title}</h1>
+  <h1 class:list={{ compact }} lang={titleLang}>
+    {title}
+  </h1>
   {lede && <p class="lede">{lede}</p>}
   <slot />
 </header>

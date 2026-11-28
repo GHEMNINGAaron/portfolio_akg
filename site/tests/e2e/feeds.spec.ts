@@ -31,13 +31,13 @@ test('sitemap carries hreflang alternates, without fallback pages or drafts', as
   const index = await (await request.get('/sitemap-index.xml')).text();
   expect(index).toContain('sitemap-0.xml');
   const sm = await (await request.get('/sitemap-0.xml')).text();
-  expect(sm).toContain('hreflang="en-US"');
-  expect(sm).toContain('hreflang="fr-FR"');
+  expect(sm).toContain('hreflang="en"');
+  expect(sm).toContain('hreflang="fr"');
   expect(sm).toContain('/en/blog/only-en/');
   expect(sm).not.toContain('/fr/blog/only-en/');
   expect(sm).not.toContain('brouillon');
   expect(sm).not.toContain('<loc>http://localhost:4321/</loc>');
-  expect(sm).not.toContain('hreflang="fr-FR" href="http://localhost:4321/"');
+  expect(sm).not.toContain('hreflang="fr" href="http://localhost:4321/"');
 });
 
 test('robots.txt points to the sitemap index', async ({ request }) => {

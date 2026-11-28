@@ -59,7 +59,12 @@ describe('content schemas', () => {
         subtitle: { fr: 'a', en: 'a' },
         bio: { fr: 'a', en: 'a' },
         skills: [],
-        links: { email: 'a@b.c', linkedin: 'nope', github: 'https://github.com/x' },
+        links: {
+          email: 'a@b.c',
+          linkedin: 'nope',
+          github: 'https://github.com/x',
+          repo: 'https://github.com/x/y',
+        },
         cv: { fr: '/cv/a.pdf', en: '/cv/b.pdf' },
       }).success,
     ).toBe(false);

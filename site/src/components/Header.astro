@@ -24,8 +24,9 @@ const isActive = (href: string) =>
 ---
 
 <header class="in site-nav">
-  <a class="site-logo" href={`/${lang}/`}>
-    agk_<span class="caret" aria-hidden="true"></span>
+  <a class="site-logo" href={`/${lang}/`} aria-label={t('nav.homeLink')}>
+    agk_
+    <span class="caret" aria-hidden="true"></span>
   </a>
   <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-controls="site-menu" />
   <label for="menu-toggle" class="menu-button">
