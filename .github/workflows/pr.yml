@@ -7,9 +7,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: site
@@ -31,8 +36,6 @@ jobs:
       - run: pnpm check:content
       - run: pnpm test
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
       - name: Lighthouse CI
         run: pnpm dlx @lhci/cli@0.15.x autorun
       # Internal links and anchors in the built site must resolve.
@@ -45,7 +48,9 @@ jobs:
       # External links only warn: a third-party outage must not block a pull request.
       - name: Check external links (lychee, warning only)
         uses: lycheeverse/lychee-action@v2
-        continue-on-error: true
         with:
           args: --no-progress --scheme https --exclude '/cv/' 'site/dist/**/*.html'
           fail: false
+      # Last: the e2e web server rebuilds dist with test fixtures.
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e

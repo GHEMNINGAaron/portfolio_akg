@@ -81,9 +81,7 @@ test('a tag that only exists on the English version shows the empty state in Fre
 
 test('code blocks show the file name or the language, and the live region is server-rendered', async ({
   page,
-  context,
 }) => {
-  await context.route('**/*', (route) => route.continue());
   await page.goto('/en/blog/bienvenue/');
   await expect(page.locator('article .s-code-name').first()).toHaveText('hcl');
   await page.goto('/fr/blog/only-en/');

@@ -49,7 +49,7 @@ test.describe('inner pages stay inside the viewport on mobile', () => {
 test('reduced motion leaves no running animation', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await context.newPage();
-  await page.goto('http://localhost:4321/fr/');
+  await page.goto('/fr/');
   await page.waitForLoadState('load');
   const running = await page.evaluate(() => document.getAnimations().length);
   expect(running).toBe(0);
