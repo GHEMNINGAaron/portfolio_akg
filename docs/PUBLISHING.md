@@ -2,7 +2,7 @@
 
 Tout passe par une pull request vers `master`, que tu fusionnes toi-même quand la CI est verte. Après la fusion, le site est en ligne en 3 à 5 minutes (le déploiement attend ta validation si l'infrastructure change : environnement `production`).
 
-Toutes les commandes `pnpm` se lancent depuis `site/`.
+Les commandes `pnpm` se lancent depuis `site/`, les commandes `git` depuis la racine du dépôt : chaque bloc de code indique son répertoire.
 
 ## Publier un article en 5 étapes
 
@@ -15,10 +15,15 @@ Toutes les commandes `pnpm` se lancent depuis `site/`.
    - `draft: true` garde l'article hors du build de production, du flux RSS et du sitemap. Passe-le à `false` (ou supprime la ligne) pour publier.
 3. **Ajouter les images** dans `images/` et les référencer avec un chemin relatif : `![Description de l'image](./images/schema.png)`. Chaque image doit avoir un texte alternatif non vide : `alt=""` (image décorative) est refusé par `pnpm check:content`, qui fait aussi échouer la CI. Garde chaque image source sous 2 Mo (avertissement au-delà).
 4. **Prévisualiser** (facultatif) : `pnpm dev`, puis http://localhost:4321/fr/blog/. Le serveur de développement affiche aussi les brouillons.
-5. **Publier.** Avant de pousser, lance les contrôles puis ouvre la PR :
+5. **Publier.** Lance d'abord les contrôles, depuis `site/` :
 
    ```sh
    pnpm check:content && pnpm check && pnpm lint:md
+   ```
+
+   Puis crée la branche et pousse, depuis la racine du dépôt (`cd ..`) :
+
+   ```sh
    git switch -c post/mon-titre
    git add site/src/content/blog/AAAA-MM-mon-titre
    git commit -m "feat: add post mon titre"

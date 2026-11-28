@@ -10,7 +10,7 @@ Les deux modules ont chacun un README détaillé : ne pas dupliquer ici.
 2. **Variables GitHub** (Settings, Secrets and variables, Actions) : copier les sorties du bootstrap dans `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN` et `TF_STATE_BUCKET`.
 3. **Environnement `production`** (Settings, Environments) : branche `master` uniquement et relecteurs obligatoires. Cette règle est une exigence de sécurité (voir le README du bootstrap).
 4. **Protection de `master`** : voir la section « Branch protection and delivery settings » du [README](../README.md).
-5. **Autres variables et secret** : `DOMAIN_NAME`, `SITE_BUCKET` (même valeur que `site_bucket_name`), `SITE_URL` (`https://<domaine>`), secret `BUDGET_EMAIL`. `DISTRIBUTION_ID` vient de l'étape 2 ci-dessous. Note : la description de la sortie Terraform `distribution_id` parle de `CLOUDFRONT_DISTRIBUTION_ID`, mais le workflow lit bien `DISTRIBUTION_ID`.
+5. **Autres variables et secret** : `DOMAIN_NAME`, `SITE_BUCKET` (même valeur que la variable Terraform `site_bucket_name` et que la sortie `site_bucket`), `SITE_URL` (`https://<domaine>`), secret `BUDGET_EMAIL`. `DISTRIBUTION_ID` vient de l'étape 2 ci-dessous.
 
 Aucune clé AWS n'est stockée dans GitHub.
 
@@ -19,6 +19,7 @@ Aucune clé AWS n'est stockée dans GitHub.
 La validation du certificat exige que la zone soit déjà déléguée, donc l'application se fait en deux phases (détail dans [infra/main/README.md](../infra/main/README.md)) :
 
 ```sh
+# depuis la racine du dépôt
 cd infra/main
 cp terraform.tfvars.example terraform.tfvars   # valeurs personnelles, ignoré par git
 terraform init -backend-config="bucket=<TF_STATE_BUCKET>" -backend-config="region=eu-west-3"

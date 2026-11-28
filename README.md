@@ -86,7 +86,7 @@ Environment `production` (Settings, Environments):
 
 This is a security requirement: the OIDC `sub` of an environment job does not carry the branch, so the branch restriction is enforced by the environment. The `infra` (apply) and `site` (deploy) jobs of `deploy.yml` both run in `production`.
 
-Repository variables: `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN`, `TF_STATE_BUCKET` (outputs of `infra/bootstrap`), `SITE_BUCKET` (same value as `site_bucket_name`), `DISTRIBUTION_ID` (output of `infra/main`), `SITE_URL`, `DOMAIN_NAME`, and optionally `ANALYTICS_ORIGINS` (JSON list, default `[]`) and `PUBLIC_ANALYTICS_ID` (Umami website id). Repository secret: `BUDGET_EMAIL`. No AWS access key is stored anywhere: workflows use OIDC.
+Repository variables: `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN`, `TF_STATE_BUCKET` (outputs of `infra/bootstrap`), `SITE_BUCKET` (same value as the Terraform variable `site_bucket_name` and the `site_bucket` output), `DISTRIBUTION_ID` (output of `infra/main`), `SITE_URL`, `DOMAIN_NAME`, and optionally `ANALYTICS_ORIGINS` (JSON list, default `[]`) and `PUBLIC_ANALYTICS_ID` (Umami website id). Repository secret: `BUDGET_EMAIL`. No AWS access key is stored anywhere: workflows use OIDC.
 
 Rollback: revert the faulty pull request on `master`; `deploy.yml` redeploys the previous state (the site is rebuilt from git, the bucket content is disposable).
 
