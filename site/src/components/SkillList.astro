@@ -1,0 +1,28 @@
+---
+import type { Lang } from '../i18n/config';
+import { localize } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  skills: { category: { fr: string; en: string }; items: string[] }[];
+}
+const { lang, skills } = Astro.props;
+---
+
+<dl class="skills">
+  {skills.map((skill) => (
+    <div>
+      <dt>{localize(skill.category, lang)}</dt>
+      <dd>{skill.items.join(', ')}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    margin: 0 0 var(--s-3);
+  }
+</style>

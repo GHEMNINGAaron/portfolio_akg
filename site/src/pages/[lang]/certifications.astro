@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CertificationCard from '../../components/CertificationCard.astro';
+import { LANGS, type Lang } from '../../i18n/config';
+import { useTranslations } from '../../i18n/utils';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const certifications = (await getCollection('certifications')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+---
+
+<BaseLayout
+  title={`${t('nav.certifications')} | ${t('site.name')}`}
+  description={t('certifications.description')}
+  lang={lang}
+>
+  <h1>{t('nav.certifications')}</h1>
+  {certifications.map((c) => (
+    <CertificationCard lang={lang} certification={c.data} />
+  ))}
+</BaseLayout>

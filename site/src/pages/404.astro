@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { useTranslations } from '../i18n/utils';
+
+const fr = useTranslations('fr');
+const en = useTranslations('en');
+---
+
+<BaseLayout
+  title={`${fr('notFound.title')} | ${en('notFound.title')}`}
+  description={fr('notFound.text')}
+  lang="fr"
+  alternates={{ fr: '/fr/', en: '/en/' }}
+  canonical="/404.html"
+>
+  <h1>{fr('notFound.title')}</h1>
+  <p>{fr('notFound.text')}</p>
+  <p>
+    <a href="/fr/">{fr('notFound.back')}</a>
+  </p>
+  <section lang="en">
+    <h2>{en('notFound.title')}</h2>
+    <p>{en('notFound.text')}</p>
+    <p>
+      <a href="/en/">{en('notFound.back')}</a>
+    </p>
+  </section>
+</BaseLayout>

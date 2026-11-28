@@ -1,0 +1,40 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  links: { email: string; linkedin: string; github: string };
+}
+const { lang, links } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<ul class="contact-links">
+  <li>
+    {t('contact.email')} : <a href={`mailto:${links.email}`}>{links.email}</a>
+  </li>
+  <li>
+    {t('contact.linkedin')} :{' '}
+    <a href={links.linkedin} rel="noopener">
+      {links.linkedin}
+    </a>
+  </li>
+  <li>
+    {t('contact.github')} :{' '}
+    <a href={links.github} rel="noopener">
+      {links.github}
+    </a>
+  </li>
+</ul>
+
+<style>
+  .contact-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    margin-bottom: var(--s-3);
+  }
+</style>

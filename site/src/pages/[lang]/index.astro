@@ -1,8 +1,13 @@
 ---
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import SkillList from '../../components/SkillList.astro';
 import { LANGS, type Lang } from '../../i18n/config';
-import { useTranslations } from '../../i18n/utils';
+import { localize, useTranslations } from '../../i18n/utils';
+import { formatMonthYear, toIsoMonth } from '../../lib/format-date';
+import { getBlogGroup, listPosts } from '../../lib/blog';
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -11,8 +16,47 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const t = useTranslations(lang);
 const profile = await getEntry('profile', 'main');
+if (!profile) throw new Error('Missing profile entry "main"');
+const { data } = profile;
+const projects = (await getCollection('projects'))
+  .filter((p) => p.data.featured)
+  .sort((a, b) => (a.data.order ?? Infinity) - (b.data.order ?? Infinity));
+const posts = listPosts(await getBlogGroup(), lang).slice(0, 3);
 ---
 
-<BaseLayout title={t('site.name')} description={t('site.description')} lang={lang}>
-  <h1>{profile?.data.name}</h1>
+<BaseLayout title={t('site.name')} description={localize(data.subtitle, lang)} lang={lang}>
+  <Hero
+    lang={lang}
+    tagline={localize(data.tagline, lang)}
+    subtitle={localize(data.subtitle, lang)}
+    bio={localize(data.bio, lang)}
+    cvHref={data.cv[lang]}
+  />
+  <section aria-labelledby="skills-title">
+    <h2 id="skills-title">{t('home.skills')}</h2>
+    <SkillList lang={lang} skills={data.skills} />
+  </section>
+  {projects.length > 0 && (
+    <section aria-labelledby="projects-title">
+      <h2 id="projects-title">{t('home.featuredProjects')}</h2>
+      {projects.map((project) => (
+        <ProjectCard lang={lang} project={project.data} />
+      ))}
+    </section>
+  )}
+  {posts.length > 0 && (
+    <section aria-labelledby="posts-title">
+      <h2 id="posts-title">{t('blog.latest')}</h2>
+      <ul>
+        {posts.map(({ slug, entry }) => (
+          <li>
+            <a href={`/${lang}/blog/${slug}/`}>{entry.data.title}</a>
+            <time datetime={toIsoMonth(entry.data.pubDate)}>
+              {formatMonthYear(entry.data.pubDate, lang)}
+            </time>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 </BaseLayout>

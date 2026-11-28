@@ -1,0 +1,35 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  tagline: string;
+  subtitle: string;
+  bio: string;
+  cvHref: string;
+}
+const { lang, tagline, subtitle, bio, cvHref } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="hero">
+  <h1>{tagline}</h1>
+  <p class="subtitle">{subtitle}</p>
+  <p>{bio}</p>
+  <p>
+    <a class="cv" href={cvHref} download>
+      {t('cta.downloadCv')}
+    </a>
+  </p>
+</section>
+
+<style>
+  .hero {
+    padding: var(--s-6) 0;
+  }
+  .subtitle {
+    font-family: var(--f-mono);
+    color: var(--muted);
+  }
+</style>

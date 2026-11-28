@@ -17,6 +17,10 @@ const links: { path: string; label: UiKey }[] = [
   { path: 'blog/', label: 'nav.blog' },
   { path: 'contact/', label: 'nav.contact' },
 ];
+const current = Astro.url.pathname.replace(/\/?$/, '/');
+// Home matches exactly; other sections also match their sub-pages (e.g. blog posts).
+const isActive = (href: string) =>
+  href === `/${lang}/` ? current === href : current.startsWith(href);
 ---
 
 <header class="site-header">
@@ -27,7 +31,12 @@ const links: { path: string; label: UiKey }[] = [
     <ul>
       {links.map(({ path, label }) => (
         <li>
-          <a href={`/${lang}/${path}`}>{t(label)}</a>
+          <a
+            href={`/${lang}/${path}`}
+            aria-current={isActive(`/${lang}/${path}`) ? 'page' : undefined}
+          >
+            {t(label)}
+          </a>
         </li>
       ))}
     </ul>

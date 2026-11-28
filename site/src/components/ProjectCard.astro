@@ -1,0 +1,64 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import type { Lang } from '../i18n/config';
+import { localize, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: Lang;
+  project: CollectionEntry<'projects'>['data'];
+}
+const { lang, project } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<article class="card">
+  <h3>{project.name}</h3>
+  <p class="meta">
+    {localize(project.role, lang)} · {localize(project.period, lang)}
+  </p>
+  <p>{localize(project.summary, lang)}</p>
+  {project.highlights.length > 0 && (
+    <ul>
+      {project.highlights.map((h) => (
+        <li>{localize(h, lang)}</li>
+      ))}
+    </ul>
+  )}
+  {project.stack.length > 0 && (
+    <p class="meta">
+      <span class="sr-only">{t('projects.stack')} : </span>
+      {project.stack.join(' · ')}
+    </p>
+  )}
+  {(project.links.github || project.links.demo) && (
+    <p>
+      {project.links.github && (
+        <a href={project.links.github} rel="noopener">
+          {t('projects.github')}
+        </a>
+      )}
+      {project.links.demo && (
+        <a href={project.links.demo} rel="noopener">
+          {t('projects.demo')}
+        </a>
+      )}
+    </p>
+  )}
+</article>
+
+<style>
+  .card {
+    padding: var(--s-4);
+    border: 1px solid var(--line);
+    margin-bottom: var(--s-4);
+  }
+  h3 {
+    margin: 0;
+  }
+  .meta {
+    color: var(--muted);
+  }
+  a + a {
+    margin-left: var(--s-3);
+  }
+</style>
