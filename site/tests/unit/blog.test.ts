@@ -1,6 +1,13 @@
 import type { CollectionEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
-import { groupPosts, listPosts, postsWithTag, resolvePost, slugFromId } from '../../src/lib/blog';
+import {
+  fallbackPaths,
+  groupPosts,
+  listPosts,
+  postsWithTag,
+  resolvePost,
+  slugFromId,
+} from '../../src/lib/blog';
 
 const entry = (id: string, pubDate: string, draft = false): CollectionEntry<'blog'> =>
   ({
@@ -109,5 +116,19 @@ describe('postsWithTag', () => {
     expect(postsWithTag(listPosts(g, 'fr'), 'terraform')).toEqual([]);
     expect(postsWithTag(listPosts(g, 'en'), 'terraform').map((p) => p.slug)).toEqual(['a']);
     expect(postsWithTag(listPosts(g, 'fr'), 'ci-cd').map((p) => p.slug)).toEqual(['b']);
+  });
+});
+
+describe('fallbackPaths', () => {
+  it('lists the lang x slug paths served as a fallback, ignoring drafts', () => {
+    const g = groupPosts(fixtures, { includeDrafts: false });
+    expect(fallbackPaths(g)).toEqual(['/fr/blog/only-en/']);
+  });
+
+  it('is empty when every article exists in every language', () => {
+    const both = groupPosts([entry('a/fr', '2026-01-01'), entry('a/en', '2026-01-01')], {
+      includeDrafts: false,
+    });
+    expect(fallbackPaths(both)).toEqual([]);
   });
 });

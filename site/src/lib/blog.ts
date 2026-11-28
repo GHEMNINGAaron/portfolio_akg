@@ -73,6 +73,18 @@ export function postsWithTag(posts: PostRef[], tagSlug: string): PostRef[] {
   return posts.filter((post) => post.entry.data.tags.some((tag) => slugifyTag(tag) === tagSlug));
 }
 
+/** Paths of the `lang x slug` pages that show another language's version (fallbacks). */
+export function fallbackPaths(group: Map<string, Partial<Record<Lang, unknown>>>): string[] {
+  const paths: string[] = [];
+  for (const [slug, versions] of group) {
+    if (!LANGS.some((l) => versions[l])) continue;
+    for (const lang of LANGS) {
+      if (!versions[lang]) paths.push(`/${lang}/blog/${slug}/`);
+    }
+  }
+  return paths;
+}
+
 export async function getBlogGroup(): Promise<BlogGroup> {
   const { getCollection } = await import('astro:content');
   return groupPosts(await getCollection('blog'), { includeDrafts: import.meta.env.DEV });

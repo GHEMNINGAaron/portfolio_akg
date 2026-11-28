@@ -1,4 +1,10 @@
+import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
+import { fallbackPathsFromDisk } from './src/lib/blog-disk';
+
+const blogDirs = ['src/content/blog'];
+if (process.env.CONTENT_FIXTURES === '1') blogDirs.push('tests/fixtures/blog');
+const fallbacks = new Set(fallbackPathsFromDisk(blogDirs));
 
 export default defineConfig({
   site: process.env.SITE_URL ?? 'http://localhost:4321',
@@ -10,4 +16,10 @@ export default defineConfig({
     defaultLocale: 'fr',
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },
+  integrations: [
+    sitemap({
+      i18n: { defaultLocale: 'fr', locales: { fr: 'fr-FR', en: 'en-US' } },
+      filter: (page) => !fallbacks.has(new URL(page).pathname.replace(/\/?$/, '/')),
+    }),
+  ],
 });
