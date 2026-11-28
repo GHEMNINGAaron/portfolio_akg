@@ -5,7 +5,12 @@
 //    path without extension -> 301 to <path>/ (static directory output).
 
 function redirect(statusCode, statusDescription, location, extraHeaders) {
-  var headers = { location: { value: location } };
+  // HSTS here too: function-generated redirects bypass the response headers policy,
+  // and the preload list requires the header on the redirect from the bare domain.
+  var headers = {
+    location: { value: location },
+    'strict-transport-security': { value: 'max-age=63072000; includeSubDomains; preload' },
+  };
   if (extraHeaders) {
     for (var name in extraHeaders) headers[name] = extraHeaders[name];
   }
@@ -46,7 +51,7 @@ function handler(event) {
   }
 
   if (uri === '/') {
-    return redirect(302, 'Found', '/' + preferredLanguage(headers) + '/', {
+    return redirect(302, 'Found', '/' + preferredLanguage(headers) + '/' + query, {
       vary: { value: 'accept-language' },
       'cache-control': { value: 'private, no-cache' },
     });

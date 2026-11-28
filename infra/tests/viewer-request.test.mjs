@@ -60,3 +60,34 @@ test('www root keeps the path and is not language-redirected first', () => {
   assert.equal(res.statusCode, 301);
   assert.equal(res.headers.location.value, 'https://x.dev/');
 });
+
+test('the query string survives the language redirect on /', () => {
+  const res = handler(ev('/', host, { utm: { value: 'x' } }));
+  assert.equal(res.headers.location.value, '/fr/?utm=x');
+});
+
+test('multiValue query parameters are all kept', () => {
+  const res = handler(ev('/fr/blog', host, { t: { value: 'a', multiValue: [{ value: 'a' }, { value: 'b' }] } }));
+  assert.equal(res.headers.location.value, '/fr/blog/?t=a&t=b');
+});
+
+test('an empty-value parameter keeps its bare name', () => {
+  const res = handler(ev('/fr/blog', host, { flag: { value: '' } }));
+  assert.equal(res.headers.location.value, '/fr/blog/?flag');
+});
+
+test('www redirect keeps the query string', () => {
+  const res = handler(ev('/fr/blog/', { host: { value: 'www.x.dev' } }, { page: { value: '2' } }));
+  assert.equal(res.headers.location.value, 'https://x.dev/fr/blog/?page=2');
+});
+
+test('every function-generated redirect carries HSTS', () => {
+  const hsts = 'max-age=63072000; includeSubDomains; preload';
+  for (const res of [
+    handler(ev('/', host)),
+    handler(ev('/fr/blog', host)),
+    handler(ev('/fr/', { host: { value: 'www.x.dev' } })),
+  ]) {
+    assert.equal(res.headers['strict-transport-security'].value, hsts);
+  }
+});

@@ -37,7 +37,7 @@ variable "analytics_origins" {
   default     = []
 
   validation {
-    condition     = alltrue([for o in var.analytics_origins : can(regex("^https://[a-zA-Z0-9.*-]+(:[0-9]+)?$", o))])
-    error_message = "Each analytics origin must be an https origin without path, for example https://stats.example.com."
+    condition     = alltrue([for o in var.analytics_origins : can(regex("^https://(\\*\\.)?[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+(:[0-9]+)?$", o))])
+    error_message = "Each analytics origin must be an https origin without path, for example https://stats.example.com or https://*.example.com (wildcard only as the leading label, never a bare https://*)."
   }
 }

@@ -340,11 +340,32 @@ data "aws_iam_policy_document" "apply" {
     resources = ["arn:aws:cloudfront::${local.account_id}:*"]
   }
 
+  # Per the Service Authorization Reference (CloudFront), these actions list no resource
+  # type, so an ARN-scoped statement can never allow them: Create* of distributions, cache
+  # policies, origin access controls, response headers policies and functions, and the
+  # List* calls the AWS provider makes. Everything else stays scoped above.
+  statement {
+    sid = "CloudFrontNoResourceLevel"
+    actions = [
+      "cloudfront:CreateDistribution",
+      "cloudfront:CreateDistributionWithTags",
+      "cloudfront:CreateCachePolicy",
+      "cloudfront:CreateOriginAccessControl",
+      "cloudfront:CreateResponseHeadersPolicy",
+      "cloudfront:CreateFunction",
+      "cloudfront:ListDistributions",
+      "cloudfront:ListCachePolicies",
+      "cloudfront:ListOriginAccessControls",
+      "cloudfront:ListResponseHeadersPolicies",
+      "cloudfront:ListFunctions",
+    ]
+    resources = ["*"]
+  }
+
   # CloudFront only accepts certificates from us-east-1.
   statement {
     sid = "Certificates"
     actions = [
-      "acm:RequestCertificate",
       "acm:DescribeCertificate",
       "acm:DeleteCertificate",
       "acm:AddTagsToCertificate",
@@ -352,6 +373,20 @@ data "aws_iam_policy_document" "apply" {
       "acm:ListTagsForCertificate",
     ]
     resources = ["arn:aws:acm:us-east-1:${local.account_id}:certificate/*"]
+  }
+
+  # acm:RequestCertificate lists no resource type (Service Authorization Reference, ACM),
+  # so it needs "*"; the region condition keeps it to the CloudFront region.
+  statement {
+    sid       = "CertificatesRequest"
+    actions   = ["acm:RequestCertificate"]
+    resources = ["*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:RequestedRegion"
+      values   = ["us-east-1"]
+    }
   }
 
   statement {
