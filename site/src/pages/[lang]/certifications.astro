@@ -1,7 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import CertificationCard from '../../components/CertificationCard.astro';
+import CertBadge from '../../components/CertBadge.astro';
+import PageHead from '../../components/PageHead.astro';
 import { LANGS, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/utils';
 
@@ -21,8 +22,21 @@ const certifications = (await getCollection('certifications')).sort(
   description={t('certifications.description')}
   lang={lang}
 >
-  <h1>{t('nav.certifications')}</h1>
-  {certifications.map((c) => (
-    <CertificationCard lang={lang} certification={c.data} />
-  ))}
+  <PageHead
+    kicker={t('page.kicker.certifications')}
+    title={t('nav.certifications')}
+    lede={t('certifications.lede')}
+  />
+  <div class="grid-2 certs">
+    {certifications.map((c) => (
+      <CertBadge lang={lang} certification={c.data} />
+    ))}
+    <CertBadge lang={lang} />
+  </div>
 </BaseLayout>
+
+<style>
+  .certs {
+    padding-block: var(--s-7) var(--s-9);
+  }
+</style>

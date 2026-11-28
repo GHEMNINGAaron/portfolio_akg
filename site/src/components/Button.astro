@@ -4,11 +4,22 @@ interface Props {
   /** Renders a link when set, a button otherwise. */
   href?: string;
   /** Trailing decorative arrow. */
-  arrow?: 'down' | 'right';
+  arrow?: 'down' | 'right' | 'out';
   download?: boolean;
   type?: 'button' | 'submit';
+  id?: string;
+  /** Space-separated ids naming the control (e.g. a row label plus the button's own text). */
+  labelledby?: string;
 }
-const { variant = 'secondary', href, arrow, download, type = 'button' } = Astro.props;
+const {
+  variant = 'secondary',
+  href,
+  arrow,
+  download,
+  type = 'button',
+  id,
+  labelledby,
+} = Astro.props;
 const Tag = href ? 'a' : 'button';
 ---
 
@@ -17,6 +28,8 @@ const Tag = href ? 'a' : 'button';
   href={href}
   download={href && download ? '' : undefined}
   type={href ? undefined : type}
+  id={id}
+  aria-labelledby={labelledby}
 >
   <slot />
 </Tag>
@@ -76,5 +89,8 @@ const Tag = href ? 'a' : 'button';
   }
   .arrow-right::after {
     content: '→' / '';
+  }
+  .arrow-out::after {
+    content: '↗' / '';
   }
 </style>

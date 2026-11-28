@@ -1,10 +1,12 @@
 ---
+import '../styles/code-block.css';
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
+import type { ImageMetadata, MarkdownHeading } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import CopyCode from '../components/CopyCode.astro';
 import FallbackBanner from '../components/FallbackBanner.astro';
+import PageHead from '../components/PageHead.astro';
 import ShareLinkedIn from '../components/ShareLinkedIn.astro';
 import TagList from '../components/TagList.astro';
 import { LANGS, type Lang } from '../i18n/config';
@@ -21,11 +23,14 @@ interface Props {
   availableLangs: Lang[];
   slug: string;
   entry: CollectionEntry<'blog'>;
+  /** Headings of the rendered article, for the side table of contents. */
+  headings: MarkdownHeading[];
 }
-const { lang, shownLang, isFallback, availableLangs, slug, entry } = Astro.props;
+const { lang, shownLang, isFallback, availableLangs, slug, entry, headings } = Astro.props;
 const t = useTranslations(lang);
 const { data } = entry;
 const minutes = readingTime(entry.body ?? '');
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 
 const alternates = Object.fromEntries(LANGS.map((code) => [code, `/${code}/blog/${slug}/`]));
 // hreflang only for real translations, and never on a fallback page (its canonical is elsewhere).
@@ -40,29 +45,33 @@ const canonicalUrl = new URL(canonicalPath, Astro.site).href;
   title={`${data.title} | ${t('site.name')}`}
   description={data.description}
   lang={lang}
+  contentLang={shownLang}
   alternates={alternates}
   hreflangs={hreflangs}
   canonical={canonicalPath}
   ogType="article"
 >
-  {isFallback && <FallbackBanner lang={lang} />}
   <article lang={shownLang}>
-    <header>
-      <h1>{data.title}</h1>
+    <PageHead title={data.title} compact>
+      <a slot="before" class="back" href={`/${lang}/blog/`} lang={lang}>
+        {t('blog.backToList')}
+      </a>
       <p class="meta">
-        <span class="sr-only">{t('blog.published')} : </span>
-        <time datetime={toIsoMonth(data.pubDate)}>{formatMonthYear(data.pubDate, shownLang)}</time>
+        <span>
+          <span class="sr-only">{t('blog.published')} </span>
+          <time datetime={toIsoMonth(data.pubDate)}>
+            {formatMonthYear(data.pubDate, shownLang)}
+          </time>
+        </span>
         {data.updatedDate && (
-          <>
-            {' · '}
+          <span>
             {t('blog.updated')}{' '}
             <time datetime={toIsoMonth(data.updatedDate)}>
               {formatMonthYear(data.updatedDate, shownLang)}
             </time>
-          </>
+          </span>
         )}
-        {' · '}
-        {t('blog.readingTime').replace('{n}', String(minutes))}
+        <span>{t('blog.readingTime').replace('{n}', String(minutes))}</span>
       </p>
       <TagList lang={lang} tags={data.tags} />
       {data.cover && (
@@ -75,58 +84,208 @@ const canonicalUrl = new URL(canonicalPath, Astro.site).href;
           loading="eager"
         />
       )}
-    </header>
-    <div class="content">
-      <slot />
+    </PageHead>
+    <div class:list={['layout', { 'has-toc': toc.length > 1 }]}>
+      {toc.length > 1 && (
+        <nav class="toc" aria-label={t('blog.toc')}>
+          <p class="toc-title" aria-hidden="true">
+            {t('blog.toc')}
+          </p>
+          <ol lang={shownLang}>
+            {toc.map((h) => (
+              <li class:list={{ sub: h.depth === 3 }}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <div class="body">
+        {isFallback && <FallbackBanner lang={lang} shownLang={shownLang} />}
+        <div class="content">
+          <slot />
+        </div>
+        <footer>
+          <ShareLinkedIn lang={lang} url={canonicalUrl} />
+        </footer>
+      </div>
     </div>
-    <footer>
-      <ShareLinkedIn lang={lang} url={canonicalUrl} />
-    </footer>
   </article>
   <CopyCode lang={lang} />
 </BaseLayout>
 
 <style>
-  article {
-    max-width: 48rem;
-    margin-inline: auto;
+  .back {
+    display: inline-block;
+    padding-bottom: 2px;
+    background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 100% / 0 2px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    text-decoration: none;
+    transition: background-size 0.25s var(--ease);
+  }
+  .back::before {
+    content: '← ' / '';
+  }
+  .back:hover,
+  .back:focus-visible {
+    background-size: 100% 2px;
   }
   .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    margin: var(--s-4) 0 var(--s-3);
     color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: 11px;
   }
   .cover {
     max-width: 100%;
     height: auto;
     margin-top: var(--s-5);
+    border-radius: var(--r-2);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-7);
+    padding-block: var(--s-7) var(--s-8);
+  }
+  .layout.has-toc {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: var(--s-8);
+  }
+  .body {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    max-width: 68ch;
+  }
+
+  /* Sticky table of contents, built at build time from the rendered headings. */
+  .toc {
+    position: sticky;
+    top: 20px;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: 11px;
+  }
+  .toc-title {
+    margin: 0 0 var(--s-3);
+    color: var(--ink);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .toc ol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .toc .sub {
+    padding-left: var(--s-3);
+  }
+  .toc a {
+    text-decoration: none;
+  }
+  .toc a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
+  }
+
+  /* Article typography (the markdown is rendered into the slot, hence :global). */
+  .content {
+    font-size: 18px;
+    line-height: 1.75;
+  }
+  .content > :global(:first-child) {
+    margin-top: 0;
+  }
+  .content :global(h2),
+  .content :global(h3) {
+    scroll-margin-top: var(--s-5);
+    font-family: var(--f-body);
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .content :global(h2) {
+    margin: var(--s-7) 0 var(--s-3);
+    font-size: 28px;
+  }
+  .content :global(h3) {
+    margin: var(--s-6) 0 var(--s-2);
+    font-size: 22px;
+  }
+  .content :global(p),
+  .content :global(ul),
+  .content :global(ol) {
+    margin: 0 0 var(--s-4);
+  }
+  .content :global(li + li) {
+    margin-top: var(--s-1);
+  }
+  .content :global(a) {
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  .content :global(:not(pre) > code) {
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-1);
+    background: var(--surface);
+    font-family: var(--f-mono);
+    font-size: 0.82em;
+  }
+  .content :global(blockquote) {
+    margin: var(--s-5) 0;
+    padding-left: var(--s-4);
+    border-left: 3px solid var(--signal);
+    color: var(--muted);
   }
   .content :global(img) {
     max-width: 100%;
     height: auto;
-  }
-  .content :global(pre) {
-    padding: var(--s-4);
-    overflow-x: auto;
+    border: 1px solid var(--line);
     border-radius: var(--r-2);
-  }
-  /* Shiki dual theme: light by default, dark with the system or the explicit data-theme. */
-  .content :global(.astro-code),
-  .content :global(.astro-code span) {
-    color: var(--shiki-light);
-    background-color: var(--shiki-light-bg);
-  }
-  @media (prefers-color-scheme: dark) {
-    :global(html:not([data-theme='light'])) .content :global(.astro-code),
-    :global(html:not([data-theme='light'])) .content :global(.astro-code span) {
-      color: var(--shiki-dark);
-      background-color: var(--shiki-dark-bg);
-    }
-  }
-  :global(html[data-theme='dark']) .content :global(.astro-code),
-  :global(html[data-theme='dark']) .content :global(.astro-code span) {
-    color: var(--shiki-dark);
-    background-color: var(--shiki-dark-bg);
+    background: var(--surface);
   }
   footer {
-    margin-top: var(--s-6);
+    margin-top: var(--s-7);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    font-family: var(--f-mono);
+    font-size: 11px;
+  }
+
+  @container (max-width: 860px) {
+    .layout.has-toc {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-6);
+    }
+    .toc {
+      position: static;
+      grid-column: 1;
+    }
+    .toc ol {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: var(--s-2) var(--s-4);
+    }
+    .toc .sub {
+      padding-left: 0;
+    }
   }
 </style>

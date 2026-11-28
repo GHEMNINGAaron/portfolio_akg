@@ -3,12 +3,19 @@ interface Props {
   /** Renders a link when set, a plain label otherwise. */
   href?: string;
   hreflang?: string;
+  /** Marks the active filter (link only): inverted colors and aria-current. */
+  current?: boolean;
 }
-const { href, hreflang } = Astro.props;
+const { href, hreflang, current = false } = Astro.props;
 const Element = href ? 'a' : 'span';
 ---
 
-<Element class="tag" href={href} hreflang={href ? hreflang : undefined}>
+<Element
+  class:list={['tag', { current: href && current }]}
+  href={href}
+  hreflang={href ? hreflang : undefined}
+  aria-current={href && current ? 'page' : undefined}
+>
   <slot />
 </Element>
 
@@ -26,6 +33,11 @@ const Element = href ? 'a' : 'span';
     letter-spacing: 0.04em;
     white-space: nowrap;
     text-decoration: none;
+  }
+  .tag.current {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
   }
   a.tag:hover {
     border-color: var(--tag-fg, var(--ink));

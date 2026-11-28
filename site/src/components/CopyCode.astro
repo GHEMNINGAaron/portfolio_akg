@@ -8,7 +8,7 @@ interface Props {
 const t = useTranslations(Astro.props.lang);
 ---
 
-<!-- Progressive enhancement: without JS the code blocks simply have no copy button. -->
+<!-- Progressive enhancement: without JS the code blocks keep their header but have no copy button. -->
 <div
   hidden
   data-copy-code
@@ -16,20 +16,21 @@ const t = useTranslations(Astro.props.lang);
   data-aria-label={t('code.copyLabel')}
   data-copied={t('code.copied')}
 ></div>
+<!-- Live region rendered by the server so assistive technology already tracks it when the text changes. -->
+<span class="sr-only" role="status" data-copy-status></span>
 
 <script>
   const config = document.querySelector<HTMLElement>('[data-copy-code]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
   const label = config?.dataset.label ?? '';
   const ariaLabel = config?.dataset.ariaLabel ?? label;
   const copied = config?.dataset.copied ?? label;
 
-  if (config && navigator.clipboard) {
-    const status = document.createElement('span');
-    status.className = 'sr-only';
-    status.setAttribute('role', 'status');
-    config.after(status);
-
-    for (const pre of document.querySelectorAll<HTMLElement>('article pre')) {
+  if (config && status && navigator.clipboard) {
+    for (const block of document.querySelectorAll<HTMLElement>('article .s-code')) {
+      const head = block.querySelector('.s-code-head');
+      const code = block.querySelector('pre');
+      if (!head || !code) continue;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'copy-code';
@@ -37,7 +38,7 @@ const t = useTranslations(Astro.props.lang);
       button.setAttribute('aria-label', ariaLabel);
       let timer: number | undefined;
       button.addEventListener('click', async () => {
-        const text = (pre.querySelector('code') ?? pre).textContent ?? '';
+        const text = (code.querySelector('code') ?? code).textContent ?? '';
         try {
           await navigator.clipboard.writeText(text);
         } catch {
@@ -51,25 +52,7 @@ const t = useTranslations(Astro.props.lang);
           status.textContent = '';
         }, 2000);
       });
-      pre.prepend(button);
+      head.append(button);
     }
   }
 </script>
-
-<style is:global>
-  article pre {
-    position: relative;
-  }
-  .copy-code {
-    float: right;
-    margin: 0 0 0 var(--s-3);
-    padding: var(--s-1) var(--s-3);
-    border: 1px solid var(--line);
-    border-radius: var(--r-1);
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-    font-size: 0.875rem;
-    cursor: pointer;
-  }
-</style>

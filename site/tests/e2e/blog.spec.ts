@@ -15,16 +15,17 @@ test('article renders an optimized image, a code block and switches language', a
   await expect(page).toHaveURL(/\/en\/blog\/bienvenue\/$/);
 });
 
-test('copy button is injected on code blocks and is keyboard accessible', async ({
+test('copy button is added to the code block header and is keyboard accessible', async ({
   page,
   context,
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/en/blog/bienvenue/');
-  const button = page.locator('article pre').first().getByRole('button', { name: 'Copy' });
+  const button = page.locator('article .s-code').first().getByRole('button', { name: 'Copy' });
   await button.focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('article pre button')).toContainText('Copied');
+  await expect(button).toContainText('Copied');
+  await expect(page.getByRole('status')).toHaveText('Copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     'aws_s3_bucket_public_access_block',
   );
@@ -76,4 +77,32 @@ test('a tag that only exists on the English version shows the empty state in Fre
   await expect(page.getByText("Aucun article pour l'instant.")).toBeVisible();
   await page.goto('/en/blog/tags/divergent/');
   await expect(page.getByRole('article')).toHaveCount(1);
+});
+
+test('code blocks show the file name or the language, and the live region is server-rendered', async ({
+  page,
+  context,
+}) => {
+  await context.route('**/*', (route) => route.continue());
+  await page.goto('/en/blog/bienvenue/');
+  await expect(page.locator('article .s-code-name').first()).toHaveText('hcl');
+  await page.goto('/fr/blog/only-en/');
+  await expect(page.locator('article .s-code-name')).toHaveText('scripts/deploy.sh');
+  const html = await (await page.request.get('/fr/blog/only-en/')).text();
+  expect(html).toContain('role="status"');
+});
+
+test('article lists its h2/h3 headings in a table of contents', async ({ page }) => {
+  await page.goto('/fr/blog/only-en/');
+  const toc = page.getByRole('navigation', { name: 'Sommaire' });
+  await expect(toc.getByRole('link')).toHaveText(['Titled code block', 'Second section']);
+  await expect(toc.getByRole('link').first()).toHaveAttribute('href', '#titled-code-block');
+  await expect(toc.locator('..').locator('nav')).toHaveCSS('position', 'sticky');
+});
+
+test('a fallback article declares the shown language to social networks', async ({ page }) => {
+  await page.goto('/fr/blog/only-en/');
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
+  await page.goto('/fr/blog/bienvenue/');
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'fr_FR');
 });

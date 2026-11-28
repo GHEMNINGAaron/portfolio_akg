@@ -70,13 +70,23 @@ const lines = tagline.split(/(?<=\.)\s+/).map((line) => {
   h1 {
     margin: 0 0 var(--s-5);
   }
-  .s-mark {
-    padding: 0 0.05em;
-    background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 90% / 100% var(--mark-h);
-    color: inherit;
-  }
+  /* The marker is a pseudo-element so its paint animation (transform) runs on the compositor. */
   .s-mark {
     --mark-h: 40%;
+    position: relative;
+    isolation: isolate;
+    padding: 0 0.05em;
+    color: inherit;
+  }
+  .s-mark::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    top: calc((100% - var(--mark-h)) * 0.9);
+    height: var(--mark-h);
+    background: var(--signal);
+    transform-origin: left;
   }
   /* Dark theme: light text on amber is ~1.4:1, so the marker fills the whole word with dark text. */
   @media (prefers-color-scheme: dark) {
@@ -90,14 +100,14 @@ const lines = tagline.split(/(?<=\.)\s+/).map((line) => {
     color: var(--deep);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .s-mark {
-      background-size: 0 var(--mark-h);
+    .s-mark::before {
+      transform: scaleX(0);
       animation: paint 0.9s 0.5s var(--ease) forwards;
     }
   }
   @keyframes paint {
     to {
-      background-size: 100% var(--mark-h);
+      transform: scaleX(1);
     }
   }
   .subtitle {

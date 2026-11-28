@@ -1,0 +1,47 @@
+---
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+import Tag from './Tag.astro';
+
+interface Props {
+  lang: Lang;
+  tags: { slug: string; label: string }[];
+  /** Slug of the active tag; none means the full list. */
+  current?: string;
+}
+const { lang, tags, current } = Astro.props;
+const t = useTranslations(lang);
+---
+
+{tags.length > 0 && (
+  <nav class="filters" aria-label={t('blog.filterLabel')}>
+    <ul>
+      <li>
+        <Tag href={`/${lang}/blog/`} current={current === undefined}>
+          {t('blog.allTags')}
+        </Tag>
+      </li>
+      {tags.map(({ slug, label }) => (
+        <li>
+          <Tag href={`/${lang}/blog/tags/${slug}/`} current={slug === current}>
+            {label}
+          </Tag>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .filters {
+    padding-block: var(--s-5);
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

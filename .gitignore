@@ -20,3 +20,4 @@ test-results/
 !.env.example
 .DS_Store
 graphify-out/.graphify_labels.pending.json
+.lighthouseci/

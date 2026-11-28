@@ -97,6 +97,9 @@ a {
 /* Full-width sections spaced 96px (64px on mobile). */
 .sec {
   padding-block: var(--s-9);
+  /* Off-screen sections skip layout and paint until they are near the viewport. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
 }
 
 .sec.pine {

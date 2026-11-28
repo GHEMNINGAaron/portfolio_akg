@@ -33,3 +33,19 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - name: Lighthouse CI
+        run: pnpm dlx @lhci/cli@0.15.x autorun
+      # Internal links and anchors in the built site must resolve.
+      # /cv/ is excluded until phone-free PDFs are added to site/public/cv/ (they are not committed: both CVs print the phone number).
+      - name: Check internal links (lychee, offline)
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --no-progress --include-fragments --root-dir ${{ github.workspace }}/site/dist --exclude '/cv/' 'site/dist/**/*.html'
+          fail: true
+      # External links only warn: a third-party outage must not block a pull request.
+      - name: Check external links (lychee, warning only)
+        uses: lycheeverse/lychee-action@v2
+        continue-on-error: true
+        with:
+          args: --no-progress --scheme https --exclude '/cv/' 'site/dist/**/*.html'
+          fail: false

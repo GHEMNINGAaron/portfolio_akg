@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContactLinks from '../../components/ContactLinks.astro';
+import PageHead from '../../components/PageHead.astro';
 import { LANGS, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/utils';
 
@@ -20,6 +21,15 @@ if (!profile) throw new Error('Missing profile entry "main"');
   description={t('contact.description')}
   lang={lang}
 >
-  <h1>{t('nav.contact')}</h1>
-  <ContactLinks lang={lang} links={profile.data.links} />
+  <PageHead kicker={t('page.kicker.contact')} title={t('nav.contact')} lede={t('contact.lede')} />
+  <div class="contact">
+    <ContactLinks lang={lang} links={profile.data.links} />
+  </div>
 </BaseLayout>
+
+<style>
+  .contact {
+    max-width: 860px;
+    padding-block: var(--s-8) var(--s-9);
+  }
+</style>

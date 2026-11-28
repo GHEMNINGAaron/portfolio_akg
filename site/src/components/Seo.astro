@@ -8,11 +8,16 @@ interface Props {
   lang: Lang;
   /** Languages emitted as hreflang (and x-default when the default language is present). */
   hreflangs: Partial<Record<Lang, string>>;
-  canonical: string;
+  /** Omitted (null) on pages that must not declare a canonical URL, such as the 404. */
+  canonical: string | null;
   ogImage: string;
   ogType: 'website' | 'article';
+  /** Language of the content shown (differs from `lang` on a fallback article). */
+  contentLang: Lang;
+  noindex: boolean;
 }
-const { title, description, lang, hreflangs, canonical, ogImage, ogType } = Astro.props;
+const { title, description, lang, hreflangs, canonical, ogImage, ogType, contentLang, noindex } =
+  Astro.props;
 const t = useTranslations(lang);
 const abs = (path: string) => new URL(path, Astro.site).href;
 const defaultAlternate = hreflangs[DEFAULT_LANG];
@@ -20,7 +25,8 @@ const defaultAlternate = hreflangs[DEFAULT_LANG];
 
 <title>{title}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={abs(canonical)} />
+{noindex && <meta name="robots" content="noindex" />}
+{canonical && <link rel="canonical" href={abs(canonical)} />}
 {LANGS.map((code) => {
   const href = hreflangs[code];
   return href === undefined ? null : <link rel="alternate" hreflang={code} href={abs(href)} />;
@@ -35,10 +41,10 @@ const defaultAlternate = hreflangs[DEFAULT_LANG];
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:type" content={ogType} />
-<meta property="og:url" content={abs(canonical)} />
+{canonical && <meta property="og:url" content={abs(canonical)} />}
 <meta property="og:image" content={abs(ogImage)} />
 <meta property="og:site_name" content={t('site.name')} />
-<meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_US'} />
+<meta property="og:locale" content={contentLang === 'fr' ? 'fr_FR' : 'en_US'} />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />

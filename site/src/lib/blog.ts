@@ -73,6 +73,18 @@ export function postsWithTag(posts: PostRef[], tagSlug: string): PostRef[] {
   return posts.filter((post) => post.entry.data.tags.some((tag) => slugifyTag(tag) === tagSlug));
 }
 
+/** Distinct tags of the given posts (grouped by slug, first spelling wins), in order of appearance. */
+export function collectTags(posts: PostRef[]): { slug: string; label: string }[] {
+  const tags = new Map<string, string>();
+  for (const post of posts) {
+    for (const label of post.entry.data.tags) {
+      const slug = slugifyTag(label);
+      if (slug && !tags.has(slug)) tags.set(slug, label);
+    }
+  }
+  return [...tags].map(([slug, label]) => ({ slug, label }));
+}
+
 /** Paths of the `lang x slug` pages that show another language's version (fallbacks). */
 export function fallbackPaths(group: Map<string, Partial<Record<Lang, unknown>>>): string[] {
   const paths: string[] = [];

@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import PageHead from '../../../../components/PageHead.astro';
 import PostCard from '../../../../components/PostCard.astro';
 import { LANGS, type Lang } from '../../../../i18n/config';
+import TagFilter from '../../../../components/TagFilter.astro';
 import { useTranslations } from '../../../../i18n/utils';
-import { getBlogGroup, listPosts, postsWithTag } from '../../../../lib/blog';
+import { collectTags, getBlogGroup, listPosts, postsWithTag } from '../../../../lib/blog';
 import { slugifyTag } from '../../../../lib/tags';
 
 export async function getStaticPaths() {
@@ -20,15 +22,22 @@ export async function getStaticPaths() {
   }
   return LANGS.flatMap((lang) => {
     const posts = listPosts(group, lang);
+    // Chips: the tags of this language's posts, plus the current one (it may exist only in the other language).
+    const known = collectTags(posts);
     return [...labels].map(([tag, label]) => ({
       params: { lang, tag },
-      props: { label, posts: postsWithTag(posts, tag) },
+      props: {
+        label,
+        posts: postsWithTag(posts, tag),
+        tags: known.some((k) => k.slug === tag) ? known : [...known, { slug: tag, label }],
+      },
     }));
   });
 }
 
 const lang = Astro.params.lang as Lang;
-const { label, posts } = Astro.props;
+const { tag } = Astro.params;
+const { label, posts, tags } = Astro.props;
 const t = useTranslations(lang);
 const heading = t('blog.tagged').replace('{tag}', label);
 ---
@@ -38,13 +47,19 @@ const heading = t('blog.tagged').replace('{tag}', label);
   description={t('blog.description')}
   lang={lang}
 >
-  <h1>{heading}</h1>
-  <p>
-    <a href={`/${lang}/blog/`}>{t('nav.blog')}</a>
-  </p>
-  {posts.length === 0 ? (
-    <p>{t('blog.empty')}</p>
-  ) : (
-    posts.map((post) => <PostCard lang={lang} post={post} />)
-  )}
+  <PageHead kicker={t('page.kicker.blog')} title={heading} compact />
+  <TagFilter lang={lang} tags={tags} current={tag} />
+  <div class="posts">
+    {posts.length === 0 ? (
+      <p>{t('blog.empty')}</p>
+    ) : (
+      posts.map((post) => <PostCard lang={lang} post={post} />)
+    )}
+  </div>
 </BaseLayout>
+
+<style>
+  .posts {
+    padding-bottom: var(--s-8);
+  }
+</style>

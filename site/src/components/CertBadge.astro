@@ -1,0 +1,167 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import type { Lang } from '../i18n/config';
+import { useTranslations } from '../i18n/utils';
+import { formatMonthYear, toIsoMonth } from '../lib/format-date';
+
+interface Props {
+  lang: Lang;
+  /** Omit for the empty "next certification" slot. */
+  certification?: CollectionEntry<'certifications'>['data'];
+  /** Heading level of the name, so a page never skips a level. */
+  headingLevel?: 2 | 3 | 4;
+}
+const { lang, certification, headingLevel = 2 } = Astro.props;
+const t = useTranslations(lang);
+const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
+
+// Hexagon text derived from the data: issuer initials ("AWS") and the exam code in the name's last parentheses.
+const initials = certification?.issuer
+  .split(/\s+/)
+  .map((word) => word[0])
+  .join('')
+  .slice(0, 4)
+  .toUpperCase();
+const code = certification?.name.match(/\(([^()]+)\)\s*$/)?.[1];
+const earned = certification
+  ? t('certifications.earned').replace('{date}', formatMonthYear(certification.date, lang))
+  : undefined;
+---
+
+<article class:list={['cert', { empty: !certification }]}>
+  <div class="hex" aria-hidden="true">
+    {certification?.badge ? (
+      <Image src={certification.badge as ImageMetadata} alt="" widths={[96, 192]} sizes="96px" />
+    ) : certification ? (
+      <div>
+        <b>{initials}</b>
+        {code}
+      </div>
+    ) : (
+      <div>+</div>
+    )}
+  </div>
+  <div>
+    {certification ? (
+      <>
+        <Heading>{certification.name}</Heading>
+        <p class="meta">
+          <time datetime={toIsoMonth(certification.date)}>{earned}</time>
+          <span aria-hidden="true">{' · '}</span>
+          <span class="sr-only">{', '}</span>
+          {certification.issuer}
+        </p>
+        {certification.credlyUrl && (
+          <a class="link" href={certification.credlyUrl} rel="noopener">
+            {t('certifications.credly')}
+          </a>
+        )}
+      </>
+    ) : (
+      <>
+        <Heading>{t('certifications.nextTitle')}</Heading>
+        <p class="meta">{t('certifications.nextText')}</p>
+      </>
+    )}
+  </div>
+</article>
+
+<style>
+  .cert {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--s-5);
+    align-items: center;
+    min-width: 0;
+    padding: var(--s-5);
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .hex {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+    background: var(--pine);
+    color: var(--pine-ink);
+    font-family: var(--f-mono);
+    font-size: 10px;
+    line-height: 1.3;
+    text-align: center;
+  }
+  .hex :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hex b {
+    display: block;
+    font-family: var(--f-display);
+    font-stretch: 118%;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: var(--signal);
+  }
+  h2,
+  h3,
+  h4 {
+    margin: 0 0 4px;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .meta {
+    margin: 0 0 var(--s-3);
+    color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: 11px;
+  }
+  .link {
+    padding-bottom: 2px;
+    background: linear-gradient(var(--signal), var(--signal)) no-repeat 0 100% / 0 2px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    text-decoration: none;
+    transition: background-size 0.25s var(--ease);
+  }
+  .link::after {
+    content: ' ↗' / '';
+  }
+  .link:hover,
+  .link:focus-visible {
+    background-size: 100% 2px;
+  }
+  .empty {
+    border-style: dashed;
+    background: transparent;
+  }
+  .empty .hex {
+    background: repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 8px);
+    color: var(--muted);
+    font-size: 28px;
+    font-weight: 800;
+  }
+  .empty h2,
+  .empty h3,
+  .empty h4 {
+    color: var(--muted);
+  }
+  @container (max-width: 560px) {
+    .cert {
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: var(--s-4);
+    }
+    .hex {
+      width: 64px;
+    }
+    .hex b {
+      font-size: 19px;
+    }
+  }
+</style>

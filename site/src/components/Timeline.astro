@@ -2,8 +2,11 @@
 import type { Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/utils';
 import { formatMonthYear, toIsoMonth } from '../lib/format-date';
+import StatusPill from './StatusPill.astro';
+import Tag from './Tag.astro';
 
 export interface TimelineItem {
+  kind: 'experience' | 'education';
   title: string;
   subtitle: string;
   start?: Date;
@@ -16,57 +19,149 @@ export interface TimelineItem {
 interface Props {
   lang: Lang;
   items: TimelineItem[];
+  /** Heading level of each entry, so a page never skips a level. */
+  headingLevel?: 2 | 3 | 4;
 }
-const { lang, items } = Astro.props;
+const { lang, items, headingLevel = 2 } = Astro.props;
 const t = useTranslations(lang);
+const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 ---
 
-<ol class="timeline">
-  {items.map((item) => (
-    <li>
-      <h3>{item.title}</h3>
-      <p class="meta">
-        {item.subtitle}
-        {item.start && (
-          <>
-            {' · '}
-            <time datetime={toIsoMonth(item.start)}>{formatMonthYear(item.start, lang)}</time>
-            {' – '}
-            {item.end ? (
-              <time datetime={toIsoMonth(item.end)}>{formatMonthYear(item.end, lang)}</time>
-            ) : (
-              <span>{t('date.present')}</span>
-            )}
-          </>
+<ol class="log">
+  {items.map((item) => {
+    const ongoing = item.kind === 'experience' && !item.end;
+    return (
+      <li class:list={{ now: ongoing, edu: item.kind === 'education' }}>
+        <p class="when">
+          {item.start && (
+            <span>
+              <time datetime={toIsoMonth(item.start)}>{formatMonthYear(item.start, lang)}</time>
+              <span aria-hidden="true">{' → '}</span>
+              <span class="sr-only">{' – '}</span>
+              {item.end ? (
+                <time datetime={toIsoMonth(item.end)}>{formatMonthYear(item.end, lang)}</time>
+              ) : (
+                <span>{t('date.present')}</span>
+              )}
+            </span>
+          )}
+          {!item.start && item.end && (
+            <time datetime={toIsoMonth(item.end)}>{formatMonthYear(item.end, lang)}</time>
+          )}
+          {ongoing && <StatusPill status="ok">{t('journey.current')}</StatusPill>}
+          {item.kind === 'education' && <Tag>{t('journey.education')}</Tag>}
+        </p>
+        <Heading>{item.title}</Heading>
+        <p class="org">{item.subtitle}</p>
+        {item.summary && <p class="summary">{item.summary}</p>}
+        {item.highlights && item.highlights.length > 0 && (
+          <ul>
+            {item.highlights.map((h) => (
+              <li>{h}</li>
+            ))}
+          </ul>
         )}
-      </p>
-      {item.summary && <p>{item.summary}</p>}
-      {item.highlights && item.highlights.length > 0 && (
-        <ul>
-          {item.highlights.map((h) => (
-            <li>{h}</li>
-          ))}
-        </ul>
-      )}
-      {item.stack && item.stack.length > 0 && <p class="meta">{item.stack.join(' · ')}</p>}
-    </li>
-  ))}
+        {item.stack && item.stack.length > 0 && (
+          <ul class="tags">
+            {item.stack.map((s) => (
+              <li>
+                <Tag>{s}</Tag>
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    );
+  })}
 </ol>
 
 <style>
-  .timeline {
-    list-style: none;
+  .log {
+    position: relative;
     margin: 0;
     padding: 0;
+    list-style: none;
   }
-  .timeline > li {
-    padding: var(--s-4) 0;
-    border-top: 1px solid var(--line);
+  /* The vertical rail, then one dot per entry: ink ring, amber when ongoing, dotted for education. */
+  .log::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    bottom: 8px;
+    left: 7px;
+    width: 2px;
+    background: var(--line);
   }
-  h3 {
+  .log > li {
+    position: relative;
+    padding: 0 0 var(--s-7) var(--s-7);
+  }
+  .log > li:last-child {
+    padding-bottom: 0;
+  }
+  .log > li::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 0;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .log > li.edu::before {
+    border-style: dashed;
+    border-color: var(--muted);
+  }
+  .log > li.now::before {
+    border-color: var(--signal);
+    background: var(--signal);
+  }
+  .when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
     margin: 0;
-  }
-  .meta {
     color: var(--muted);
+    font-family: var(--f-mono);
+    font-size: 11px;
+  }
+  h2,
+  h3,
+  h4 {
+    margin: 6px 0 2px;
+    font-size: clamp(21px, 2.4cqi, 24px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .org {
+    margin: 0 0 var(--s-3);
+    color: var(--signal-ink);
+    font-family: var(--f-mono);
+    font-size: 12px;
+  }
+  .summary {
+    max-width: 68ch;
+    margin: 0 0 var(--s-3);
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .log ul:not(.tags) {
+    max-width: 68ch;
+    margin: 0 0 var(--s-3);
+    padding-left: 1.1em;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 </style>

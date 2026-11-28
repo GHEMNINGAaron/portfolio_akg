@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHead from '../../../components/PageHead.astro';
 import PostCard from '../../../components/PostCard.astro';
+import TagFilter from '../../../components/TagFilter.astro';
 import { LANGS, type Lang } from '../../../i18n/config';
 import { useTranslations } from '../../../i18n/utils';
-import { getBlogGroup, listPosts } from '../../../lib/blog';
+import { collectTags, getBlogGroup, listPosts } from '../../../lib/blog';
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -19,10 +21,28 @@ const posts = listPosts(await getBlogGroup(), lang);
   description={t('blog.description')}
   lang={lang}
 >
-  <h1>{t('nav.blog')}</h1>
-  {posts.length === 0 ? (
-    <p>{t('blog.empty')}</p>
-  ) : (
-    posts.map((post) => <PostCard lang={lang} post={post} />)
-  )}
+  <PageHead kicker={t('page.kicker.blog')} title={t('nav.blog')} lede={t('blog.lede')}>
+    <p class="rss">
+      <a href={`/${lang}/rss.xml`}>{t('blog.rss')}</a>
+    </p>
+  </PageHead>
+  <TagFilter lang={lang} tags={collectTags(posts)} />
+  <div class="posts">
+    {posts.length === 0 ? (
+      <p>{t('blog.empty')}</p>
+    ) : (
+      posts.map((post) => <PostCard lang={lang} post={post} />)
+    )}
+  </div>
 </BaseLayout>
+
+<style>
+  .rss {
+    margin: var(--s-3) 0 0;
+    font-family: var(--f-mono);
+    font-size: 11px;
+  }
+  .posts {
+    padding-bottom: var(--s-8);
+  }
+</style>

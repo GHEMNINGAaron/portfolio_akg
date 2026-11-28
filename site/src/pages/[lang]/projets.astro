@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHead from '../../components/PageHead.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { LANGS, type Lang } from '../../i18n/config';
 import { useTranslations } from '../../i18n/utils';
@@ -21,10 +22,14 @@ const projects = (await getCollection('projects')).sort(
   description={t('projects.description')}
   lang={lang}
 >
-  <h1>{t('nav.projects')}</h1>
+  <PageHead
+    kicker={t('page.kicker.projects')}
+    title={t('nav.projects')}
+    lede={t('projects.lede')}
+  />
   <div class="projects">
     {projects.map((project) => (
-      <ProjectCard lang={lang} project={project.data} headingLevel={2} />
+      <ProjectCard lang={lang} project={project.data} headingLevel={2} dark />
     ))}
   </div>
 </BaseLayout>
@@ -32,6 +37,8 @@ const projects = (await getCollection('projects')).sort(
 <style>
   .projects {
     display: grid;
-    gap: var(--s-4);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: var(--s-5);
+    padding-block: var(--s-7) var(--s-9);
   }
 </style>

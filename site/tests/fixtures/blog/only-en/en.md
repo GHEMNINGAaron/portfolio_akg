@@ -6,3 +6,14 @@ tags: ['Fixture']
 ---
 
 This article only exists in English.
+
+## Titled code block
+
+```bash title="scripts/deploy.sh"
+# upload the build
+aws s3 sync dist/ s3://example
+```
+
+## Second section
+
+Plain text, so the table of contents lists two entries.

@@ -69,4 +69,38 @@ test('404 page is bilingual', async ({ page }) => {
   await expect(page.getByText('Page introuvable')).toBeVisible();
   await expect(page.locator('main a[href="/fr/"]')).toHaveCount(1);
   await expect(page.locator('main a[href="/en/"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
+  await expect(page.locator('link[rel=alternate][hreflang]')).toHaveCount(0);
+});
+
+test('contact rows are a description list with accessible action names', async ({ page }) => {
+  await page.goto('/fr/contact/');
+  await expect(page.locator('dl dt')).toHaveText(['E-mail', 'LinkedIn', 'GitHub']);
+  await expect(page.getByRole('link', { name: 'E-mail Écrire' })).toHaveAttribute(
+    'href',
+    /^mailto:/,
+  );
+  await expect(page.locator('dl')).not.toContainText(' : ');
+});
+
+test('journey marks the ongoing entry and the education entries', async ({ page }) => {
+  await page.goto('/fr/parcours/');
+  await expect(page.locator('.log > li.edu')).toHaveCount(2);
+  await expect(page.locator('main li.now')).toHaveCount(0);
+});
+
+test('certifications shows the earned badge and the empty next slot', async ({ page }) => {
+  await page.goto('/fr/certifications/');
+  await expect(page.getByRole('heading', { name: /Solutions Architect/ })).toBeVisible();
+  await expect(page.getByText('obtenue juin 2026')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Prochaine certification' })).toBeVisible();
+});
+
+test('blog filter chips link to tag pages and mark the active tag', async ({ page }) => {
+  await page.goto('/fr/blog/tags/ci-cd/');
+  const filters = page.getByRole('navigation', { name: 'Filtrer par tag' });
+  await expect(filters.locator('a[aria-current="page"]')).toHaveText('CI/CD');
+  await filters.getByRole('link', { name: 'Tous les tags' }).click();
+  await expect(page).toHaveURL(/\/fr\/blog\/$/);
 });

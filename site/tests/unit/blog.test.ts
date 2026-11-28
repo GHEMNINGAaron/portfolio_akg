@@ -1,6 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { describe, expect, it } from 'vitest';
 import {
+  collectTags,
   fallbackPaths,
   groupPosts,
   listPosts,
@@ -116,6 +117,31 @@ describe('postsWithTag', () => {
     expect(postsWithTag(listPosts(g, 'fr'), 'terraform')).toEqual([]);
     expect(postsWithTag(listPosts(g, 'en'), 'terraform').map((p) => p.slug)).toEqual(['a']);
     expect(postsWithTag(listPosts(g, 'fr'), 'ci-cd').map((p) => p.slug)).toEqual(['b']);
+  });
+});
+
+describe('collectTags', () => {
+  const tagged = (id: string, tags: string[]) => {
+    const e = entry(id, '2026-01-10');
+    e.data.tags = tags;
+    return e;
+  };
+
+  it('lists each tag once, grouped by slug, keeping the first spelling', () => {
+    const g = groupPosts([tagged('a/fr', ['AWS', 'CI/CD']), tagged('b/fr', ['aws', 'Sécurité'])], {
+      includeDrafts: false,
+    });
+    expect(collectTags(listPosts(g, 'fr'))).toEqual([
+      { slug: 'aws', label: 'AWS' },
+      { slug: 'ci-cd', label: 'CI/CD' },
+      { slug: 'securite', label: 'Sécurité' },
+    ]);
+  });
+
+  it('skips tags without a usable slug and is empty without posts', () => {
+    const g = groupPosts([tagged('a/fr', ['///'])], { includeDrafts: false });
+    expect(collectTags(listPosts(g, 'fr'))).toEqual([]);
+    expect(collectTags([])).toEqual([]);
   });
 });
 
