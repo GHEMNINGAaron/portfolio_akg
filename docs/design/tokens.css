@@ -1,0 +1,49 @@
+/* Portfolio d'Aaron · design system validé le 27/11/2026
+ * À copier tel quel dans site/src/styles/tokens.css (tâche 10 du plan).
+ * Thème : suit le système ; data-theme="light|dark" sur <html> force un thème.
+ * Polices (auto-hébergées via @fontsource) : Anybody (titres, 700–900, largeur 50–150),
+ * Instrument Serif italique (intertitres), Instrument Sans (texte), Martian Mono (technique).
+ */
+:root{
+  /* Couleurs, thème clair « vendredi après-midi » */
+  --paper:#F8F1E3;      /* fond de page, sable chaud */
+  --surface:#FFFBF3;    /* cartes claires, champs */
+  --ink:#2B2F22;        /* texte principal, olive nuit */
+  --muted:#5F6152;      /* texte secondaire */
+  --line:#E0D5BE;       /* filets, bordures */
+  --pine:#56633F;       /* blocs mousse pleine largeur */
+  --pine-ink:#FBF4E6;   /* texte sur mousse */
+  --pine-line:#6F7C57;
+  --deep:#2B2F22;       /* grandes cartes sombres */
+  --deep-ink:#F8EBD3;   /* texte sur cartes sombres */
+  --tint:#F3E3C4;       /* boîte de navigation, fonds doux */
+  --signal:#F2C27A;     /* surlignage ambre, focus, bandeau CTA */
+  --signal-ink:#8A5300; /* accent en texte sur sable (AA 5,4:1) */
+  --ok:#3F7A3A;         /* étape réussie */
+  --fail:#B83A26;       /* étape en échec */
+  --dot:rgba(43,47,34,.10);
+  /* Typo */
+  --f-display:"Anybody","Archivo Black","Arial Black",Impact,sans-serif;
+  --f-kicker:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --f-body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Martian Mono","IBM Plex Mono",ui-monospace,Menlo,monospace;
+  /* Espacements (base 4) */
+  --s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:64px;--s-9:96px;--s-10:128px;
+  /* Rayons */
+  --r-0:0;--r-1:2px;--r-2:6px;--r-pill:999px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1B1D16;--surface:#24271D;--ink:#F3EBDA;--muted:#B3AE9C;--line:#3A3D30;
+    --pine:#3B4530;--pine-ink:#F3EBDA;--pine-line:#55613F;--deep:#121410;--deep-ink:#F3EBDA;--tint:#2C2F23;
+    --signal:#F2C27A;--signal-ink:#F2C27A;--ok:#8BC57A;--fail:#F08A6C;--dot:rgba(243,235,218,.06);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1B1D16;--surface:#24271D;--ink:#F3EBDA;--muted:#B3AE9C;--line:#3A3D30;
+  --pine:#3B4530;--pine-ink:#F3EBDA;--pine-line:#55613F;--deep:#121410;--deep-ink:#F3EBDA;--tint:#2C2F23;
+  --signal:#F2C27A;--signal-ink:#F2C27A;--ok:#8BC57A;--fail:#F08A6C;--dot:rgba(243,235,218,.06);
+  color-scheme:dark;
+}
