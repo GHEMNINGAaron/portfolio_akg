@@ -8,3 +8,14 @@ graphify-out/.graphify_build_state.json
 graphify-out/.graphify_partition_cache.json
 graphify-out/.graphify_labels.json.sig
 graphify-out/20*/
+
+# site
+node_modules/
+dist/
+.astro/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+.DS_Store
