@@ -36,6 +36,9 @@ jobs:
       - run: pnpm check:content
       - run: pnpm test
       - run: pnpm build
+      # The production build must not contain test fixtures (only-en, draft).
+      - name: Check no fixture content in dist
+        run: test ! -e dist/fr/blog/only-en && test ! -e dist/en/blog/only-en && test ! -e dist/fr/blog/brouillon && test ! -e dist/en/blog/brouillon
       - name: Lighthouse CI
         run: pnpm dlx @lhci/cli@0.15.x autorun
       # Internal links and anchors in the built site must resolve.
@@ -53,4 +56,6 @@ jobs:
           fail: false
       # Last: the e2e web server rebuilds dist with test fixtures.
       - run: pnpm exec playwright install --with-deps chromium
+        if: ${{ !cancelled() }}
       - run: pnpm test:e2e
+        if: ${{ !cancelled() }}
