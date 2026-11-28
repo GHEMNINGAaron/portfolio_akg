@@ -1,0 +1,101 @@
+name: Infra plan
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - 'infra/**'
+      - '.github/workflows/infra-plan.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-plan-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: terraform plan
+    # Pull requests from forks get neither OIDC nor secrets; they are not planned.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      id-token: write # OIDC token for the read-only plan role
+      contents: read
+      pull-requests: write # create or update the plan comment
+    env:
+      TF_IN_AUTOMATION: '1'
+      TF_VAR_domain_name: ${{ vars.DOMAIN_NAME }}
+      TF_VAR_site_bucket_name: ${{ vars.SITE_BUCKET }}
+      TF_VAR_budget_email: ${{ secrets.BUDGET_EMAIL }}
+      TF_VAR_analytics_origins: ${{ vars.ANALYTICS_ORIGINS || '[]' }}
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+    steps:
+      - name: Require repository variables
+        env:
+          AWS_PLAN_ROLE_ARN: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          DOMAIN_NAME: ${{ vars.DOMAIN_NAME }}
+          SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+        run: |
+          for name in AWS_PLAN_ROLE_ARN TF_STATE_BUCKET DOMAIN_NAME SITE_BUCKET; do
+            if [ -z "${!name}" ]; then echo "::error::repository variable $name is not set"; exit 1; fi
+          done
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.17.1
+          terraform_wrapper: false
+      - uses: terraform-linters/setup-tflint@v6
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          aws-region: eu-west-3
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff infra
+      - name: terraform init
+        run: terraform -chdir=infra/main init -input=false -backend-config="bucket=$TF_STATE_BUCKET" -backend-config="region=eu-west-3"
+      - name: terraform validate
+        run: terraform -chdir=infra/main validate
+      - name: tflint
+        run: |
+          tflint --chdir=infra/main --config=../.tflint.hcl --init
+          tflint --chdir=infra/main --config=../.tflint.hcl
+      - name: trivy config
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: config
+          scan-ref: infra/main
+          exit-code: '1'
+          severity: HIGH,CRITICAL
+      # -lock=false: the plan role cannot write the lockfile object in the state bucket.
+      - name: terraform plan
+        run: terraform -chdir=infra/main plan -no-color -input=false -lock=false 2>&1 | tee "$RUNNER_TEMP/plan.txt"
+      - name: Publish plan as a pull request comment
+        if: ${{ !cancelled() }}
+        uses: actions/github-script@v9
+        env:
+          PLAN_FILE: ${{ runner.temp }}/plan.txt
+        with:
+          script: |
+            const fs = require('node:fs');
+            const marker = '<!-- terraform-plan-comment -->';
+            let plan = fs.existsSync(process.env.PLAN_FILE)
+              ? fs.readFileSync(process.env.PLAN_FILE, 'utf8')
+              : 'No plan output: an earlier step failed, see the workflow run.';
+            const limit = 60000;
+            if (plan.length > limit) {
+              plan = `${plan.slice(0, limit)}\n... truncated, see the workflow run for the full output`;
+            }
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `${marker}\n### Terraform plan (infra/main)\n\n<details><summary>Plan output</summary>\n\n\`\`\`text\n${plan}\n\`\`\`\n\n</details>\n\n[Workflow run](${run})`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find((c) => c.user?.type === 'Bot' && c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }

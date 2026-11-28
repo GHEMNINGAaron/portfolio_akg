@@ -31,7 +31,11 @@ const summary = [
         <li>
           <span class="ic" aria-hidden="true"></span>
           <span class="t">{localize(step.label, lang)}</span>
-          <time datetime={`PT${step.sec}S`}>{formatDuration(step.sec)}</time>
+          {step.sec > 0 ? (
+            <time datetime={`PT${step.sec}S`}>{formatDuration(step.sec)}</time>
+          ) : (
+            <span>—</span>
+          )}
         </li>
       ))}
     </ol>
@@ -97,7 +101,8 @@ const summary = [
   .t {
     color: var(--ink);
   }
-  time {
+  time,
+  li > span:last-child {
     color: var(--muted);
   }
   @container (max-width: 860px) {
