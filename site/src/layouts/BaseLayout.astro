@@ -41,6 +41,8 @@ const {
   ogType = 'website',
   bleed = false,
 } = Astro.props;
+// Cookieless audience measurement (Umami Cloud): only in a build where the id is set, never in dev.
+const analyticsId = import.meta.env.DEV ? undefined : import.meta.env.PUBLIC_ANALYTICS_ID;
 ---
 
 <!doctype html>
@@ -62,6 +64,9 @@ const {
       ogImage={ogImage}
       ogType={ogType}
     />
+    {analyticsId && (
+      <script defer src="https://cloud.umami.is/script.js" data-website-id={analyticsId} />
+    )}
   </head>
   <body>
     <SkipLink lang={lang} />

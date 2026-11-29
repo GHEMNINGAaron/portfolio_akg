@@ -11,7 +11,10 @@ const excluded = new Set([...fallbackPathsFromDisk(blogDirs), ...emptyTagPathsFr
 export default defineConfig({
   site: process.env.SITE_URL ?? 'http://localhost:4321',
   trailingSlash: 'ignore',
-  build: { format: 'directory' },
+  // The CSP (infra/main/cdn.tf) allows no inline <script> nor <style>: emit every
+  // script and stylesheet as a file. Inline style="" attributes remain (Shiki).
+  build: { format: 'directory', inlineStylesheets: 'never' },
+  vite: { build: { assetsInlineLimit: 0 } },
   markdown: {
     shikiConfig: {
       themes: { light: 'github-light', dark: 'github-dark' },

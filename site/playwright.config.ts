@@ -10,7 +10,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'pnpm build && pnpm preview --port 4321',
-    env: { CONTENT_FIXTURES: '1' },
+    env: { CONTENT_FIXTURES: '1', PUBLIC_ANALYTICS_ID: '' },
     timeout: 180_000,
     url: 'http://localhost:4321',
     reuseExistingServer: !process.env.CI,
