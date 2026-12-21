@@ -723,7 +723,7 @@ button.s-tag{cursor:pointer}
     </div>
 
     <div class="frame" id="frame">
-      <div class="frame-bar"><i></i><i></i><i></i><span class="url" id="url">aaronghemning.dev/fr/</span></div>
+      <div class="frame-bar"><i></i><i></i><i></i><span class="url" id="url">aaron-ghemning.cloud/fr/</span></div>
       <div class="site">
         <div class="in site-nav">
           <a class="site-logo" href="#maquettes" data-go="home">agk<span class="caret" aria-hidden="true"></span></a>
@@ -894,7 +894,7 @@ résultat clé : à renseigner</div><div class="tags"><span class="s-tag">python
           <div class="in page-head"><div class="src">on se parle ?</div><h1>Contact</h1><p>Un poste DevOps, une question sur un article ou un projet à automatiser : écrivez-moi.</p></div>
           <div class="in contact">
             <div class="contact-rows">
-              <div class="contact-row"><span class="l">Email</span><span class="v">contact@aaronghemning.dev</span><button type="button" class="s-btn" data-copy-text="contact@aaronghemning.dev">copier</button></div>
+              <div class="contact-row"><span class="l">Email</span><span class="v">contact@aaron-ghemning.cloud</span><button type="button" class="s-btn" data-copy-text="contact@aaron-ghemning.cloud">copier</button></div>
               <div class="contact-row"><span class="l">LinkedIn</span><span class="v">in/aaron-ghemning</span><a class="s-btn" href="#maquettes">ouvrir ↗</a></div>
               <div class="contact-row"><span class="l">GitHub</span><span class="v">GHEMNINGAaron</span><a class="s-btn" href="#maquettes">ouvrir ↗</a></div>
             </div>
@@ -972,7 +972,7 @@ résultat clé : à renseigner</div><div class="tags"><span class="s-tag">python
     document.querySelectorAll('.page').forEach(function(el){el.classList.toggle('on',el.dataset.p===p)});
     document.querySelectorAll('[role=tab]').forEach(function(t){t.setAttribute('aria-selected',String(t.dataset.page===p))});
     document.querySelectorAll('.site-links a').forEach(function(a){if(a.dataset.go===p||(p==='article'&&a.dataset.go==='blog')){a.setAttribute('aria-current','page')}else{a.removeAttribute('aria-current')}});
-    document.getElementById('url').textContent='aaronghemning.dev/'+lang+'/'+(lang==='fr'?urls:urlsEn)[p];
+    document.getElementById('url').textContent='aaron-ghemning.cloud/'+lang+'/'+(lang==='fr'?urls:urlsEn)[p];
     if(p==='home')runPipe();
   }
   document.querySelectorAll('[role=tab]').forEach(function(t){t.addEventListener('click',function(){show(t.dataset.page)})});

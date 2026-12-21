@@ -12,7 +12,7 @@ Les deux modules ont chacun un README détaillé : ne pas dupliquer ici.
 2. **Variables GitHub** (Settings, Secrets and variables, Actions) : copier les sorties du bootstrap dans `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN` et `TF_STATE_BUCKET`.
 3. **Environnement `production`** (Settings, Environments) : branche `master` uniquement et relecteurs obligatoires. Seul le job `infra` (apply) passe par cet environnement et attend une approbation ; le job `site` n'en a pas, donc le contenu part en ligne automatiquement après la fusion sur `master` (le rôle de déploiement ne fait confiance qu'à `refs/heads/master`). Cette règle est une exigence de sécurité (voir le README du bootstrap).
 4. **Protection de `master`** : voir la section « Branch protection and delivery settings » du [README](../README.md).
-5. **Autres variables et secret** : `DOMAIN_NAME`, `SITE_BUCKET` (même valeur que la variable Terraform `site_bucket_name` et que la sortie `site_bucket`), `SITE_URL` (`https://<domaine>`), secret `BUDGET_EMAIL`. `DISTRIBUTION_ID` vient de `terraform output distribution_id`, dans le bloc du premier apply ci-dessous.
+5. **Autres variables et secret** : `DOMAIN_NAME` (`aaron-ghemning.cloud`), `SITE_BUCKET` (même valeur que la variable Terraform `site_bucket_name` et que la sortie `site_bucket`), `SITE_URL` (`https://aaron-ghemning.cloud`), secret `BUDGET_EMAIL`. `DISTRIBUTION_ID` vient de `terraform output distribution_id`, dans le bloc du premier apply ci-dessous.
 
 Aucune clé AWS n'est stockée dans GitHub.
 
@@ -27,7 +27,7 @@ cp terraform.tfvars.example terraform.tfvars   # valeurs personnelles, ignoré p
 terraform init -backend-config="bucket=<TF_STATE_BUCKET>" -backend-config="region=eu-west-3"
 terraform apply -target=aws_route53_zone.site
 terraform output name_servers
-# délégation chez Porkbun (section 2), puis :
+# délégation chez GoDaddy (section 2), puis :
 terraform apply
 terraform output distribution_id    # -> variable GitHub DISTRIBUTION_ID
 ```
@@ -44,14 +44,14 @@ Problèmes possibles au premier apply (le rôle d'apply est volontairement minim
 
 Détruire le bootstrap exige d'abord de retirer `prevent_destroy` du bucket d'état, puis de le vider (voir le README du bootstrap).
 
-## 2. Déléguer le DNS : Porkbun vers Route 53
+## 2. Déléguer le DNS : GoDaddy vers Route 53
 
 1. Après `terraform apply -target=aws_route53_zone.site`, lire les 4 serveurs de noms : `terraform output name_servers`.
-2. Chez Porkbun : Domain Management, détails du domaine, « Authoritative Nameservers », remplacer les serveurs par défaut par les 4 valeurs (sans point final si Porkbun le refuse).
-3. Attendre la propagation (de quelques minutes à quelques heures), puis vérifier : `dig NS <domaine> +short` doit renvoyer les 4 serveurs Route 53.
+2. Chez GoDaddy : portefeuille de domaines, `aaron-ghemning.cloud`, onglet « DNS », « Serveurs de noms », « Modifier », « J'utiliserai mes propres serveurs de noms », saisir les 4 valeurs (sans point final). Si DNSSEC est activé sur le domaine, le désactiver avant : sinon la zone Route 53 ne sera pas résolue.
+3. Attendre la propagation (de quelques minutes à quelques heures), puis vérifier : `dig NS aaron-ghemning.cloud +short` doit renvoyer les 4 serveurs Route 53.
 4. Lancer le second `terraform apply` : la validation ACM aboutit, puis CloudFront et les enregistrements sont créés.
 
-Revenir aux serveurs de noms précédents chez Porkbun restaure l'ancien DNS.
+Revenir aux serveurs de noms précédents chez GoDaddy restaure l'ancien DNS.
 
 ## 3. Mesure d'audience (Umami Cloud, sans cookie)
 
@@ -67,7 +67,7 @@ Le site charge `https://cloud.umami.is/script.js` en `defer` uniquement si `PUBL
 
    `cloud.umami.is` sert le script (CSP `script-src`) et `gateway.umami.is` reçoit les mesures (`POST /api/send`, CSP `connect-src`). Le script envoie vers `gateway.umami.is` par défaut ; vérifié dans le script servi en novembre 2026, à revérifier si Umami change son hébergement. La CSP reste stricte : seules ces deux origines sont ajoutées, `infra/main/cdn.tf` n'est pas modifié. En local avec `terraform.tfvars` : `analytics_origins = ["https://cloud.umami.is", "https://gateway.umami.is"]`.
 4. Fusionner la PR ou relancer `deploy.yml` : le job `infra` applique la CSP (seule étape qui demande la validation `production`), puis le site est reconstruit avec le script.
-5. Contrôler : en-tête `content-security-policy` de `https://<domaine>/fr/` contenant les deux origines, aucune erreur CSP dans la console, un hit visible dans Umami.
+5. Contrôler : en-tête `content-security-policy` de `https://aaron-ghemning.cloud/fr/` contenant les deux origines, aucune erreur CSP dans la console, un hit visible dans Umami.
 
 Sans `ANALYTICS_ORIGINS` mais avec `PUBLIC_ANALYTICS_ID`, la CSP bloque le script : définir les deux variables ensemble.
 
@@ -79,7 +79,7 @@ Sans `ANALYTICS_ORIGINS` mais avec `PUBLIC_ANALYTICS_ID`, la CSP bloque le scrip
 
 ## 5. Renouvellement du domaine
 
-Le domaine est chez Porkbun (prix de renouvellement relevé dans la spec section 10 : à revérifier). Activer le renouvellement automatique et garder une carte valide. Les serveurs de noms Route 53 ne changent pas au renouvellement. Un domaine expiré rend le site inaccessible et casse la validation du certificat ACM : prévoir un rappel dans l'agenda un mois avant l'échéance.
+Le domaine `aaron-ghemning.cloud` est chez GoDaddy (vérifier le prix de renouvellement dans le compte, il peut différer du prix d'achat). Activer le renouvellement automatique et garder une carte valide. Les serveurs de noms Route 53 ne changent pas au renouvellement. Un domaine expiré rend le site inaccessible et casse la validation du certificat ACM : prévoir un rappel dans l'agenda un mois avant l'échéance.
 
 ## 6. Alerte budget
 
@@ -92,16 +92,16 @@ Le domaine est chez Porkbun (prix de renouvellement relevé dans la spec section
 
 ## 8. Liste de contrôle de mise en ligne
 
-À faire une fois le déploiement terminé, sur le site de production (remplacer `<domaine>`). Ces contrôles n'ont pas encore été exécutés : l'amorçage AWS, le domaine et les variables GitHub sont des prérequis manuels.
+À faire une fois le déploiement terminé, sur le site de production (`aaron-ghemning.cloud`). Ces contrôles n'ont pas encore été exécutés : l'amorçage AWS, le domaine et les variables GitHub sont des prérequis manuels.
 
-1. **Redirection de langue** : `curl -sI -H "Accept-Language: en-US,en;q=0.9" https://<domaine>/` redirige vers `/en/` ; sans en-tête ou avec `de-DE`, vers `/fr/`.
-2. **`www` vers le domaine nu** : `curl -sI https://www.<domaine>/fr/` renvoie `301` avec `location: https://<domaine>/fr/`.
-3. **Certificat valide** : `curl -sIv https://<domaine>/ 2>&1 | grep -i "expire\|issuer"` ou le cadenas du navigateur ; le certificat couvre le domaine nu et `www`.
-4. **404 bilingue** : `curl -s -o /dev/null -w '%{http_code}' https://<domaine>/fr/inexistant/` renvoie `404` (et non 403).
-5. **Lighthouse ≥ 95** dans les 4 catégories sur `https://<domaine>/fr/` : `pnpm dlx lighthouse https://<domaine>/fr/ --view` ou l'onglet Lighthouse de Chrome.
-6. **Aperçu LinkedIn** : coller `https://<domaine>/fr/` dans le [Post Inspector](https://www.linkedin.com/post-inspector/) ; titre, description et image `og-default.png` corrects.
-7. **Flux RSS valide** : passer `https://<domaine>/fr/rss.xml` dans le [validateur W3C](https://validator.w3.org/feed/).
-8. **En-têtes de sécurité** : `curl -sI https://<domaine>/fr/` montre HSTS, CSP, `x-content-type-options`, `referrer-policy`.
+1. **Redirection de langue** : `curl -sI -H "Accept-Language: en-US,en;q=0.9" https://aaron-ghemning.cloud/` redirige vers `/en/` ; sans en-tête ou avec `de-DE`, vers `/fr/`.
+2. **`www` vers le domaine nu** : `curl -sI https://www.aaron-ghemning.cloud/fr/` renvoie `301` avec `location: https://aaron-ghemning.cloud/fr/`.
+3. **Certificat valide** : `curl -sIv https://aaron-ghemning.cloud/ 2>&1 | grep -i "expire\|issuer"` ou le cadenas du navigateur ; le certificat couvre le domaine nu et `www`.
+4. **404 bilingue** : `curl -s -o /dev/null -w '%{http_code}' https://aaron-ghemning.cloud/fr/inexistant/` renvoie `404` (et non 403).
+5. **Lighthouse ≥ 95** dans les 4 catégories sur `https://aaron-ghemning.cloud/fr/` : `pnpm dlx lighthouse https://aaron-ghemning.cloud/fr/ --view` ou l'onglet Lighthouse de Chrome.
+6. **Aperçu LinkedIn** : coller `https://aaron-ghemning.cloud/fr/` dans le [Post Inspector](https://www.linkedin.com/post-inspector/) ; titre, description et image `og-default.png` corrects.
+7. **Flux RSS valide** : passer `https://aaron-ghemning.cloud/fr/rss.xml` dans le [validateur W3C](https://validator.w3.org/feed/).
+8. **En-têtes de sécurité** : `curl -sI https://aaron-ghemning.cloud/fr/` montre HSTS, CSP, `x-content-type-options`, `referrer-policy`.
 9. **Mesure d'audience** (si activée) : un hit apparaît dans Umami, sans cookie (onglet Application des outils de développement : aucun cookie) et sans erreur CSP.
 10. **CV** : les deux liens de CV répondent `200` (une fois les PDF déposés).
 11. **Test éditorial** : publier un vrai article en suivant uniquement [PUBLISHING.md](PUBLISHING.md) ; il doit être en ligne en moins de 5 minutes après la fusion.

@@ -15,7 +15,7 @@ Route 53 (DNS du domaine)
 
 - S3 privé, accessible uniquement par CloudFront (OAC), versionnement activé.
 - CloudFront : HTTP/2 et HTTP/3, compression, en-têtes de sécurité (HSTS, CSP stricte, `X-Content-Type-Options`, `Referrer-Policy`), page 404 personnalisée.
-- Certificat ACM en us-east-1 (exigence CloudFront), validation DNS automatique. DNS sur Route 53, domaine acheté chez Porkbun.
+- Certificat ACM en us-east-1 (exigence CloudFront), validation DNS automatique. DNS sur Route 53, domaine `aaron-ghemning.cloud` acheté chez GoDaddy.
 - Aucune clé AWS dans GitHub : les workflows s'authentifient en OIDC.
 - Aucun cookie, aucun formulaire, aucun backend. L'audience est mesurée avec Umami Cloud, sans cookie.
 
@@ -86,7 +86,7 @@ Environment `production` (Settings, Environments):
 
 This is a security requirement: the OIDC `sub` of an environment job does not carry the branch, so the branch restriction is enforced by the environment. Only the `infra` (apply) job of `deploy.yml` runs in `production`, so only infra applies wait for approval. The `site` (deploy) job has no environment: its OIDC `sub` is `refs/heads/master`, and content deploys go live automatically after a merge on `master`.
 
-Repository variables: `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN`, `TF_STATE_BUCKET` (outputs of `infra/bootstrap`), `SITE_BUCKET` (same value as the Terraform variable `site_bucket_name` and the `site_bucket` output), `DISTRIBUTION_ID` (output of `infra/main`), `SITE_URL`, `DOMAIN_NAME`, and optionally `ANALYTICS_ORIGINS` (JSON list, default `[]`) and `PUBLIC_ANALYTICS_ID` (Umami website id). Repository secret: `BUDGET_EMAIL`. No AWS access key is stored anywhere: workflows use OIDC.
+Repository variables: `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN`, `TF_STATE_BUCKET` (outputs of `infra/bootstrap`), `SITE_BUCKET` (same value as the Terraform variable `site_bucket_name` and the `site_bucket` output), `DISTRIBUTION_ID` (output of `infra/main`), `SITE_URL` (`https://aaron-ghemning.cloud`), `DOMAIN_NAME` (`aaron-ghemning.cloud`), and optionally `ANALYTICS_ORIGINS` (JSON list, default `[]`) and `PUBLIC_ANALYTICS_ID` (Umami website id). Repository secret: `BUDGET_EMAIL`. No AWS access key is stored anywhere: workflows use OIDC.
 
 Rollback: revert the faulty pull request on `master`; `deploy.yml` redeploys the previous state (the site is rebuilt from git, the bucket content is disposable).
 

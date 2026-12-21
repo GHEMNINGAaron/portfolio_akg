@@ -1,5 +1,5 @@
 output "name_servers" {
-  description = "Name servers of the Route 53 zone: set them at the registrar (Porkbun)."
+  description = "Name servers of the Route 53 zone: set them at the registrar (GoDaddy)."
   value       = aws_route53_zone.site.name_servers
 }
 

@@ -167,7 +167,7 @@ Route 53 (DNS du domaine)
 - Rôle IAM pour GitHub Actions via OIDC (aucune clé AWS stockée), droits limités au bucket du site, à l'invalidation CloudFront et, pour un second rôle, à l'application Terraform.
 - Alerte AWS Budgets (ex. 5 €/mois) envoyée à Aaron.
 - Un seul environnement de production au départ (voir 9).
-- DNS : zone hébergée Route 53 gérée en Terraform ; domaine acheté chez Porkbun (voir 10).
+- DNS : zone hébergée Route 53 gérée en Terraform ; domaine `aaron-ghemning.cloud` acheté chez GoDaddy (voir 10).
 - Amorçage unique : Aaron applique une fois en local, avec des identifiants administrateur, le module `bootstrap/` (bucket d'état, fournisseur OIDC GitHub, rôles). C'est la seule étape manuelle, documentée dans le README. Si le compte AWS a déjà un fournisseur OIDC GitHub, une variable permet de le réutiliser au lieu d'en créer un second. *(Choix de conception.)*
 - L'email de l'alerte budget et les autres valeurs personnelles sont des variables Terraform, hors du dépôt public. *(Choix de conception.)*
 - URL canonique sur le domaine nu (`https://domaine`), `www` redirige vers lui. *(Choix de conception.)*
@@ -226,7 +226,9 @@ Mettre à jour une expérience, un projet ou une certification suit le même che
 
 ## 10. Nom de domaine
 
-Aaron n'a pas encore de domaine. Comparaison des registrars (prix publics relevés en octobre-novembre 2026, en dollars US, hors noms premium ; ils bougent régulièrement, à revérifier au moment de l'achat) :
+**Décision finale : `aaron-ghemning.cloud`, acheté chez GoDaddy.** DNS hébergé sur Route 53 ; la seule étape manuelle est de coller les 4 serveurs de noms Route 53 chez GoDaddy (voir `docs/OPERATIONS.md`). La suite de cette section est l'étude préalable à l'achat, conservée pour mémoire ; son choix de registrar et d'extension n'a pas été suivi.
+
+Comparaison des registrars (prix publics relevés en octobre-novembre 2026, en dollars US, hors noms premium ; ils bougent régulièrement, à revérifier au moment de l'achat) :
 
 | Registrar | .com achat / renouvellement | .dev achat / renouvellement | WHOIS privé | DNS et automatisation | Verdict |
 |---|---|---|---|---|---|
@@ -242,7 +244,7 @@ Aaron n'a pas encore de domaine. Comparaison des registrars (prix publics relev�
 
 Sources : [HumbleWorth, 13/11/2026](https://humbleworth.com/resources/registrar-pricing) · [CostGoat .dev, 03/11/2026](https://costgoat.com/compare/domains/dev) · [DEV Community, octobre 2026](https://dev.to/paullovelace/4-domain-registrars-ranked-by-renewal-price-october-2026-4eo0) · [Classmethod, tarifs Route 53 au 01/07/2026](https://dev.classmethod.jp/en/articles/route53-tld-pricing-change-2026/).
 
-**Choix : Porkbun pour l'achat, DNS hébergé sur Route 53.** Porkbun a le renouvellement le plus bas parmi les registrars qui laissent le DNS libre, sans prix d'appel trompeur, avec WHOIS privé gratuit. Le DNS reste sur Route 53 (zone hébergée ≈0,50 $/mois) pour que certificat, enregistrements et CloudFront soient entièrement gérés en Terraform. La seule étape manuelle est faite une fois : coller les 4 serveurs de noms Route 53 dans Porkbun (5 minutes, documentée dans le README). Alternative si l'on veut zéro étape manuelle : acheter directement sur Route 53, pour ≈4 à 5 $ de plus par an.
+**Recommandation initiale : Porkbun pour l'achat, DNS hébergé sur Route 53.** Porkbun a le renouvellement le plus bas parmi les registrars qui laissent le DNS libre, sans prix d'appel trompeur, avec WHOIS privé gratuit. Le DNS reste sur Route 53 (zone hébergée ≈0,50 $/mois) pour que certificat, enregistrements et CloudFront soient entièrement gérés en Terraform. La seule étape manuelle est faite une fois : coller les 4 serveurs de noms Route 53 dans Porkbun (5 minutes, documentée dans le README). Alternative si l'on veut zéro étape manuelle : acheter directement sur Route 53, pour ≈4 à 5 $ de plus par an.
 
 **Extension : `.dev` recommandée** (ex. `aaronghemning.dev` ou `ghemning.dev`, disponibilité à vérifier). Elle signale un profil technique, impose le HTTPS (préchargement HSTS), et coûte moins cher que le .com chez Porkbun. Le `.com` reste un bon second choix ; le `.fr` est possible (Aaron réside en France) mais moins lisible pour des offres internationales.
 
@@ -257,5 +259,4 @@ Budget annuel estimé : domaine ≈13 $ + zone Route 53 ≈6 $ + S3/CloudFront �
 
 ## 12. Questions ouvertes
 
-- Nom exact du domaine, à choisir par Aaron selon disponibilité.
 - Accroche définitive parmi les propositions du 5.1 (ou autre).
