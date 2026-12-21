@@ -5,13 +5,13 @@ variable "aws_region" {
 }
 
 variable "github_repository" {
-  description = "GitHub repository (owner/name) allowed to assume the roles through OIDC."
+  description = "Repository as it appears in the OIDC sub claim: owner@owner_id/name@repo_id when GitHub uses immutable subjects (gh api repos/OWNER/NAME/actions/oidc/customization/sub), owner/name otherwise."
   type        = string
-  default     = "GHEMNINGAaron/portfolio_akg"
+  default     = "GHEMNINGAaron@87302797/portfolio_akg@1474695008"
 
   validation {
-    condition     = can(regex("^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", var.github_repository))
-    error_message = "github_repository must look like owner/name."
+    condition     = can(regex("^[A-Za-z0-9-]+(@[0-9]+)?/[A-Za-z0-9._-]+(@[0-9]+)?$", var.github_repository))
+    error_message = "github_repository must look like owner/name or owner@id/name@id."
   }
 }
 
