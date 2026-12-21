@@ -14,7 +14,7 @@
 
 1. Créer le dépôt public GitHub (`portfolio`) sur le compte GHEMNINGAaron.
 2. Avoir un compte AWS et des identifiants administrateur en local (profil CLI).
-3. Acheter le domaine chez Porkbun (extension `.dev` recommandée, nom au choix d'Aaron selon disponibilité).
+3. Acheter le domaine : fait, `aaron-ghemning.cloud` chez GoDaddy.
 4. Fournir : CV PDF FR et EN, lien(s) Credly, email public, photo (facultatif).
 
 Les tâches 1 à 10 n'ont besoin d'aucun de ces éléments (contenu pré-rempli depuis le CV, domaine en variable).
@@ -34,7 +34,7 @@ Les tâches 1 à 10 n'ont besoin d'aucun de ces éléments (contenu pré-rempli 
 - Aucune date de disponibilité en page d'accueil. Le numéro de téléphone n'est publié nulle part.
 - Pas de formulaire, pas de cookie, pas de backend.
 - Qualité : Lighthouse ≥ 95 dans les 4 catégories ; page d'accueil < 200 Ko hors images ; WCAG 2.1 AA.
-- URL canonique sur le domaine nu (`https://<domaine>`), `www` redirige vers lui.
+- URL canonique sur le domaine nu (`https://aaron-ghemning.cloud`), `www` redirige vers lui.
 - Aucune clé AWS dans GitHub : OIDC uniquement. Valeurs personnelles (email du budget, domaine) en variables Terraform / secrets GitHub, jamais commitées.
 - Pas de push direct sur `main` : PR + CI verte obligatoires.
 - Commits conventionnels (`feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `infra:`).
@@ -460,7 +460,7 @@ expect(findHeavyImages(fixtureDirWith3MbImage)).toHaveLength(1);
 - Consomme : bucket d'état (tâche 11) via `backend "s3" { use_lockfile = true }`.
 - Variables : `domain_name`, `budget_email` (sensible, fournie par secret), `budget_limit_usd` (défaut `5`), `aws_region`.
 - Ressources : zone Route 53 ; ACM dans `us-east-1` (alias de provider) pour `domain_name` et `www.domain_name`, validation DNS ; bucket du site privé, versionné, règle de cycle de vie supprimant les versions non courantes après 30 jours ; OAC + politique de bucket limitée à la distribution ; CloudFront (`http2and3`, compression, `PriceClass_100`, alias apex + www, certificat ACM, `default_root_object` non utilisé) ; politique d'en-têtes de réponse (HSTS 2 ans `includeSubDomains; preload`, `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, CSP `default-src 'self'` + domaines de l'outil d'audience) ; deux comportements de cache : `/_astro/*` (TTL 1 an) et défaut (TTL court, respecte `Cache-Control`) ; `custom_error_response` 403 et 404 → `/404.html` avec code 404 ; enregistrements A/AAAA alias apex et www ; budget mensuel avec notification à 80 % et 100 %.
-- Outputs : `name_servers` (à coller chez Porkbun), `distribution_id`, `site_bucket`.
+- Outputs : `name_servers` (à coller chez GoDaddy), `distribution_id`, `site_bucket`.
 - `viewer-request.js` (runtime `cloudfront-js-2.0`) exporte `handler(event)` ; logique :
   1. Hôte `www.` → 301 vers le domaine nu, même chemin.
   2. Chemin `/` → 302 vers `/en/` si la première langue de `accept-language` commence par `en`, sinon `/fr/`. En-tête `vary: accept-language`.
@@ -515,12 +515,12 @@ assert.equal(handler(ev('/fr/', { host: { value: 'www.x.dev' } })).headers.locat
 - Mesure d'audience : outil sans cookie choisi par le builder (Umami Cloud gratuit ou GoatCounter recommandés) ; identifiant lu dans `PUBLIC_ANALYTICS_ID` ; script chargé en `defer` uniquement si la variable est définie, jamais en `dev`.
 - `README.md` : présentation du projet (vitrine de l'architecture, schéma de la spec 6.2), démarrage local, structure, lien vers `docs/PUBLISHING.md`.
 - `docs/PUBLISHING.md` : publier un article en 5 étapes (spec section 7), traduire un article existant, ajouter une expérience, un projet ou une certification, changer l'accroche, remplacer les CV PDF.
-- `docs/OPERATIONS.md` : amorçage AWS, délégation DNS Porkbun → Route 53 (coller les 4 `name_servers`), revenir à une version précédente (versionnement S3 ou `git revert` + déploiement), renouvellement du domaine, alerte budget.
+- `docs/OPERATIONS.md` : amorçage AWS, délégation DNS GoDaddy → Route 53 (coller les 4 `name_servers`), revenir à une version précédente (versionnement S3 ou `git revert` + déploiement), renouvellement du domaine, alerte budget.
 
 - [ ] **Étape 1 : test qui échoue** : sans `PUBLIC_ANALYTICS_ID`, aucune balise `<script>` d'audience dans `/fr/` ; avec la variable au build, une seule, attribut `defer`.
 - [ ] **Étape 2 :** → FAIL ; implémenter ; → PASS.
 - [ ] **Étape 3 :** rédiger les trois documents.
-- [ ] **Étape 4 : vérification de mise en ligne**, sur le site en production : `https://<domaine>/` redirige selon la langue ; `https://www.<domaine>/fr/` → 301 vers le domaine nu ; certificat valide ; Lighthouse ≥ 95 sur `/fr/` en production ; aperçu LinkedIn correct (Post Inspector) ; flux RSS valide (validateur W3C) ; Aaron publie un vrai article en suivant uniquement `docs/PUBLISHING.md`.
+- [ ] **Étape 4 : vérification de mise en ligne**, sur le site en production : `https://aaron-ghemning.cloud/` redirige selon la langue ; `https://www.aaron-ghemning.cloud/fr/` → 301 vers le domaine nu ; certificat valide ; Lighthouse ≥ 95 sur `/fr/` en production ; aperçu LinkedIn correct (Post Inspector) ; flux RSS valide (validateur W3C) ; Aaron publie un vrai article en suivant uniquement `docs/PUBLISHING.md`.
 - [ ] **Étape 5 :** commit `docs: add README, publishing and operations guides; add analytics`.
 
 ---
