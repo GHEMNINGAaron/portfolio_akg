@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import light from '../assets/profil-clair.png';
+import dark from '../assets/profil-sombre.png';
 import type { Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/utils';
 import Button from './Button.astro';
@@ -12,8 +15,18 @@ const t = useTranslations(lang);
 ---
 
 <div class="about">
-  {/* Placeholder until a photo is provided: decorative, so it carries no text. */}
-  <div class="photo" aria-hidden="true"></div>
+  {/* One photo per theme: the hidden one is lazy, so it is not downloaded. */}
+  <div class="photo">
+    {[light, dark].map((src, i) => (
+      <Image
+        class={i ? 'dark' : 'light'}
+        src={src}
+        alt="Aaron Ghemning Kom"
+        widths={[360, 720, 1086]}
+        sizes="(max-width: 860px) 100vw, 50vw"
+      />
+    ))}
+  </div>
   <div>
     <p class="kicker">{t('about.kicker')}</p>
     <h2 class="display-m">{t('about.title')}</h2>
@@ -31,19 +44,27 @@ const t = useTranslations(lang);
     gap: clamp(24px, 5cqi, 64px);
     align-items: center;
   }
-  .photo {
-    position: relative;
-    max-width: 100%;
-    aspect-ratio: 4 / 3;
-    overflow: hidden;
-    background: var(--deep);
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
   }
-  .photo::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 38%;
-    background: linear-gradient(transparent, color-mix(in srgb, var(--signal) 25%, transparent));
+  .photo :global(.dark) {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .photo :global(.light) {
+      display: none;
+    }
+    :global(:root:not([data-theme='light'])) .photo :global(.dark) {
+      display: block;
+    }
+  }
+  :global(:root[data-theme='dark']) .photo :global(.light) {
+    display: none;
+  }
+  :global(:root[data-theme='dark']) .photo :global(.dark) {
+    display: block;
   }
   .about > div {
     min-width: 0;
