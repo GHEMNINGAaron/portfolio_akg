@@ -62,7 +62,8 @@ Settings, Environments, `production`: set "Deployment branches and tags" to
 "Selected branches and tags" with `master` only, and add required reviewers.
 Without this rule, any branch could deploy through the apply role. The deploy
 role is not tied to the environment: it trusts only the `refs/heads/master` sub,
-so content deploys need no approval (only infra applies do).
+so content deploys need no approval (only infra applies do). `deploy.yml` is
+started by hand.
 
 The plan role has `ReadOnlyAccess`, so any same-repository pull request branch
 can read S3 objects, including the Terraform state. This is acceptable for a

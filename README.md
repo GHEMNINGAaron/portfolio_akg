@@ -84,11 +84,11 @@ Environment `production` (Settings, Environments):
 - Deployment branches and tags: "Selected branches and tags", `master` only;
 - Required reviewers: at least Aaron.
 
-This is a security requirement: the OIDC `sub` of an environment job does not carry the branch, so the branch restriction is enforced by the environment. Only the `infra` (apply) job of `deploy.yml` runs in `production`, so only infra applies wait for approval. The `site` (deploy) job has no environment: its OIDC `sub` is `refs/heads/master`, and content deploys go live automatically after a merge on `master`.
+This is a security requirement: the OIDC `sub` of an environment job does not carry the branch, so the branch restriction is enforced by the environment. Only the `infra` (apply) job of `deploy.yml` runs in `production`, so only infra applies wait for approval. The `site` (deploy) job has no environment: its OIDC `sub` is `refs/heads/master`, and content deploys need no approval. Nothing deploys on merge: run `deploy.yml` by hand (Actions, Deploy, "Run workflow" on `master`, or `gh workflow run deploy.yml`). Uncheck `apply_infra` to publish content only.
 
 Repository variables: `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN`, `TF_STATE_BUCKET` (outputs of `infra/bootstrap`), `SITE_BUCKET` (same value as the Terraform variable `site_bucket_name` and the `site_bucket` output), `DISTRIBUTION_ID` (output of `infra/main`), `SITE_URL` (`https://aaron-ghemning.cloud`), `DOMAIN_NAME` (`aaron-ghemning.cloud`), and optionally `ANALYTICS_ORIGINS` (JSON list, default `[]`) and `PUBLIC_ANALYTICS_ID` (Umami website id). Repository secret: `BUDGET_EMAIL`. No AWS access key is stored anywhere: workflows use OIDC.
 
-Rollback: revert the faulty pull request on `master`; `deploy.yml` redeploys the previous state (the site is rebuilt from git, the bucket content is disposable).
+Rollback: revert the faulty pull request on `master`; then run `deploy.yml` to redeploy the previous state (the site is rebuilt from git, the bucket content is disposable).
 
 ## Licences
 
