@@ -10,7 +10,7 @@ Les deux modules ont chacun un README détaillé : ne pas dupliquer ici.
 
 1. **Bootstrap** (identifiants administrateur, en local) : suivre [infra/bootstrap/README.md](../infra/bootstrap/README.md). Il crée le bucket d'état, le fournisseur OIDC GitHub et les trois rôles (`portfolio-deploy`, `portfolio-terraform-plan`, `portfolio-terraform-apply`).
 2. **Variables GitHub** (Settings, Secrets and variables, Actions) : copier les sorties du bootstrap dans `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`, `AWS_APPLY_ROLE_ARN` et `TF_STATE_BUCKET`.
-3. **Environnement `production`** (Settings, Environments) : branche `master` uniquement et relecteurs obligatoires. Seul le job `infra` (apply) passe par cet environnement et attend une approbation ; le job `site` n'en a pas, donc le contenu part en ligne automatiquement après la fusion sur `master` (le rôle de déploiement ne fait confiance qu'à `refs/heads/master`). Cette règle est une exigence de sécurité (voir le README du bootstrap).
+3. **Environnement `production`** (Settings, Environments) : branche `master` uniquement et relecteurs obligatoires. Seul le job `infra` (apply) passe par cet environnement et attend une approbation ; le job `site` n'en a pas, donc la publication du contenu ne demande pas d'approbation (le rôle de déploiement ne fait confiance qu'à `refs/heads/master`). Cette règle est une exigence de sécurité (voir le README du bootstrap). Rien ne se déploie à la fusion : lancer `deploy.yml` à la main (Actions, Deploy, « Run workflow » sur `master`, ou `gh workflow run deploy.yml`). Décocher `apply_infra` pour ne publier que le contenu.
 4. **Protection de `master`** : voir la section « Branch protection and delivery settings » du [README](../README.md).
 5. **Autres variables et secret** : `DOMAIN_NAME` (`aaron-ghemning.cloud`), `SITE_BUCKET` (même valeur que la variable Terraform `site_bucket_name` et que la sortie `site_bucket`), `SITE_URL` (`https://aaron-ghemning.cloud`), secret `BUDGET_EMAIL`. `DISTRIBUTION_ID` vient de `terraform output distribution_id`, dans le bloc du premier apply ci-dessous.
 
@@ -66,16 +66,16 @@ Le site charge `https://cloud.umami.is/script.js` en `defer` uniquement si `PUBL
    ```
 
    `cloud.umami.is` sert le script (CSP `script-src`) et `gateway.umami.is` reçoit les mesures (`POST /api/send`, CSP `connect-src`). Le script envoie vers `gateway.umami.is` par défaut ; vérifié dans le script servi en novembre 2026, à revérifier si Umami change son hébergement. La CSP reste stricte : seules ces deux origines sont ajoutées, `infra/main/cdn.tf` n'est pas modifié. En local avec `terraform.tfvars` : `analytics_origins = ["https://cloud.umami.is", "https://gateway.umami.is"]`.
-4. Fusionner la PR ou relancer `deploy.yml` : le job `infra` applique la CSP (seule étape qui demande la validation `production`), puis le site est reconstruit avec le script.
+4. Lancer `deploy.yml` avec `apply_infra` coché : le job `infra` applique la CSP (seule étape qui demande la validation `production`), puis le site est reconstruit avec le script.
 5. Contrôler : en-tête `content-security-policy` de `https://aaron-ghemning.cloud/fr/` contenant les deux origines, aucune erreur CSP dans la console, un hit visible dans Umami.
 
 Sans `ANALYTICS_ORIGINS` mais avec `PUBLIC_ANALYTICS_ID`, la CSP bloque le script : définir les deux variables ensemble.
 
 ## 4. Revenir à une version précédente
 
-- **Voie normale : `git revert`.** Revert de la PR fautive sur `master` (`git revert -m 1 <merge>` ou le bouton « Revert » de GitHub), PR, fusion : `deploy.yml` reconstruit l'état précédent et invalide le cache. Le contenu du bucket est jetable, il se reconstruit depuis git.
+- **Voie normale : `git revert`.** Revert de la PR fautive sur `master` (`git revert -m 1 <merge>` ou le bouton « Revert » de GitHub), PR, fusion, puis lancer `deploy.yml` : il reconstruit l'état précédent et invalide le cache. Le contenu du bucket est jetable, il se reconstruit depuis git.
 - **Urgence : versionnement S3.** Le bucket est versionné. Dans la console S3, activer « Show versions » et restaurer la version précédente d'un objet (copier la version voulue par-dessus la courante, ou supprimer le marqueur de suppression). Puis invalider CloudFront : `aws cloudfront create-invalidation --distribution-id <DISTRIBUTION_ID> --paths "/*"`. Le prochain déploiement écrasera cette restauration manuelle : faire ensuite le `git revert`.
-- **Infrastructure** : revert de la PR Terraform, le job `infra` ré-applique après validation.
+- **Infrastructure** : revert de la PR Terraform, lancer `deploy.yml` avec `apply_infra` coché, le job `infra` ré-applique après validation.
 
 ## 5. Renouvellement du domaine
 

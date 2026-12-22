@@ -1,8 +1,13 @@
 name: Deploy
 
+# Manual only: Actions > Deploy > Run workflow, on master.
 on:
-  push:
-    branches: [master]
+  workflow_dispatch:
+    inputs:
+      apply_infra:
+        description: Run terraform apply before publishing (needs production approval)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -17,26 +22,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  changes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      infra: ${{ steps.filter.outputs.infra }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v4
-        id: filter
-        with:
-          filters: |
-            infra:
-              - 'infra/**'
-
   infra:
     name: terraform apply
-    needs: changes
-    if: needs.changes.outputs.infra == 'true'
+    if: inputs.apply_infra
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # Required reviewers and the master-only deployment branch rule live on this environment.
@@ -81,17 +69,17 @@ jobs:
 
   site:
     name: build and publish site
-    needs: [changes, infra]
-    # Runs whether or not infra changed, but not when the apply failed or the run was cancelled.
-    if: ${{ !cancelled() && needs.changes.result == 'success' && (needs.infra.result == 'success' || needs.infra.result == 'skipped') }}
+    needs: infra
+    # Runs when infra is applied or not requested, but not when the apply failed or the run was cancelled.
+    if: ${{ !cancelled() && (needs.infra.result == 'success' || needs.infra.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # No environment: content deploys go live without approval. The OIDC sub is the master ref.
+    # No environment: content deploys need no approval. The OIDC sub is the master ref.
     permissions:
       id-token: write # OIDC token for the deploy role
       contents: read
       actions: read # read the jobs of the pull request workflow run
-      pull-requests: read # find the pull request merged by this push
+      pull-requests: read # find the pull request merged by the deployed commit
     env:
       SITE_URL: ${{ vars.SITE_URL }}
       GH_TOKEN: ${{ github.token }}
