@@ -39,7 +39,10 @@ test('journey lists experiences without publishing a phone number', async ({ pag
   await expect(page.getByText('BWA Solutions')).toBeVisible();
   await expect(page.locator('body')).not.toContainText('+33');
   await expect(page.locator('time[datetime="2025-05"]')).toHaveText('May 2025');
-  await expect(page.locator('time[datetime="2026-09"]')).toHaveText(['September 2026', 'September 2026']);
+  await expect(page.locator('time[datetime="2026-09"]')).toHaveText([
+    'September 2026',
+    'September 2026',
+  ]);
   await expect(page.getByText('FairFare · Remote')).toBeVisible();
 });
 

@@ -28,5 +28,23 @@ highlights:
     en: 'Designed the production setup: dedicated server, encrypted PostgreSQL backups on AWS S3 (targets: 5 min RPO, 4 h RTO) and secrets centralised in AWS Parameter Store.'
   - fr: Réalisé une analyse préliminaire des écarts avec NIS2 et DORA.
     en: Carried out a preliminary NIS2 and DORA gap analysis.
-stack: [GitHub Actions, Docker Compose, Traefik, Linux, PostgreSQL, Redis, Celery, Prometheus, Grafana, Loki, OWASP ZAP, Trivy, SonarQube, AWS (conception), Python, Bash]
+stack:
+  [
+    GitHub Actions,
+    Docker Compose,
+    Traefik,
+    Linux,
+    PostgreSQL,
+    Redis,
+    Celery,
+    Prometheus,
+    Grafana,
+    Loki,
+    OWASP ZAP,
+    Trivy,
+    SonarQube,
+    AWS (conception),
+    Python,
+    Bash,
+  ]
 order: 0
