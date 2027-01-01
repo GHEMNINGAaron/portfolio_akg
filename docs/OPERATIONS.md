@@ -87,7 +87,7 @@ Le domaine `aaron-ghemning.cloud` est chez GoDaddy (vérifier le prix de renouve
 
 ## 7. Éléments en attente de contenu
 
-- **CV PDF** : non versionnés (ils contiennent le numéro de téléphone). Déposer les versions sans téléphone dans `site/public/cv/` ; tant qu'ils manquent, `pr.yml` exclut `/cv/` de lychee. Procédure complète dans [PUBLISHING.md](PUBLISHING.md).
+- **CV PDF** : versionnés dans `site/public/cv/`, toujours sans numéro de téléphone. Procédure de remplacement dans [PUBLISHING.md](PUBLISHING.md).
 - **`site/src/data/last-deploy.json`** : contient des valeurs fictives jusqu'au premier déploiement, qui le régénère (étapes « Collect pipeline durations » et « Write deploy info » de `deploy.yml`). Le bandeau du pipeline affiche donc des chiffres d'exemple avant ce premier déploiement.
 
 ## 8. Liste de contrôle de mise en ligne

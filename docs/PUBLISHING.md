@@ -58,9 +58,9 @@ Tout est dans `site/src/content/profile.yaml` : `tagline`, `subtitle`, `bio`, `s
 
 ## Remplacer les CV PDF
 
-Les CV ne sont pas versionnés : ils contiennent ton numéro de téléphone, que le site ne doit jamais publier. Dépose des versions sans téléphone à ces deux emplacements exacts (ce sont les chemins de `profile.cv`) :
+Les CV sont versionnés et publics : ne dépose que des versions sans numéro de téléphone, que le site ne doit jamais publier. Les deux emplacements exacts sont les chemins de `profile.cv` :
 
 - `site/public/cv/cv-aaron-ghemning-fr.pdf`
 - `site/public/cv/cv-aaron-ghemning-en.pdf`
 
-Tant qu'ils sont absents, les liens de CV renvoient une 404 et le workflow `.github/workflows/pr.yml` exclut `/cv/` de la vérification des liens (lychee). Quand les deux PDF sont commités, retire `--exclude '/cv/'` des deux étapes lychee de `pr.yml` (et le commentaire au-dessus) pour réactiver la vérification. Pour remplacer un CV plus tard, écrase le fichier en gardant le même nom.
+Pour remplacer un CV, écrase le fichier en gardant le même nom.
