@@ -24,7 +24,7 @@ export const experienceSchema = z.object({
   role: localized,
   start: z.coerce.date(),
   end: z.coerce.date().optional(),
-  location: z.string().optional(),
+  location: localized.optional(),
   summary: localized,
   highlights: z.array(localized),
   stack: z.array(z.string()),

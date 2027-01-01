@@ -39,7 +39,11 @@ test('journey lists experiences without publishing a phone number', async ({ pag
   await expect(page.getByText('BWA Solutions')).toBeVisible();
   await expect(page.locator('body')).not.toContainText('+33');
   await expect(page.locator('time[datetime="2025-05"]')).toHaveText('May 2025');
-  await expect(page.locator('time[datetime="2026-09"]')).toHaveText('September 2026');
+  await expect(page.locator('time[datetime="2026-09"]')).toHaveText([
+    'September 2026',
+    'September 2026',
+  ]);
+  await expect(page.getByText('FairFare · Remote')).toBeVisible();
 });
 
 test('journey formats dates in the page language', async ({ page }) => {
@@ -87,7 +91,7 @@ test('contact rows are a description list with accessible action names', async (
 test('journey marks the ongoing entry and the education entries', async ({ page }) => {
   await page.goto('/fr/parcours/');
   await expect(page.locator('.log > li.edu')).toHaveCount(2);
-  await expect(page.locator('main li.now')).toHaveCount(0);
+  await expect(page.locator('main li.now')).toHaveCount(1);
 });
 
 test('certifications shows the earned badge and the empty next slot', async ({ page }) => {

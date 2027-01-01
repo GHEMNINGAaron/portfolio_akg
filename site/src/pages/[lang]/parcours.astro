@@ -20,7 +20,7 @@ const experiences: TimelineItem[] = (await getCollection('experiences'))
   .map(({ data }) => ({
     kind: 'experience',
     title: localize(data.role, lang),
-    subtitle: data.location ? `${data.company} · ${data.location}` : data.company,
+    subtitle: data.location ? `${data.company} · ${localize(data.location, lang)}` : data.company,
     start: data.start,
     end: data.end,
     summary: localize(data.summary, lang),
