@@ -21,11 +21,7 @@ const posts = listPosts(await getBlogGroup(), lang);
   description={t('blog.description')}
   lang={lang}
 >
-  <PageHead kicker={t('page.kicker.blog')} title={t('nav.blog')} lede={t('blog.lede')}>
-    <p class="rss">
-      <a href={`/${lang}/rss.xml`}>{t('blog.rss')}</a>
-    </p>
-  </PageHead>
+  <PageHead kicker={t('page.kicker.blog')} title={t('nav.blog')} lede={t('blog.lede')} />
   <TagFilter lang={lang} tags={collectTags(posts)} />
   <div class="posts">
     {posts.length === 0 ? (
@@ -37,11 +33,6 @@ const posts = listPosts(await getBlogGroup(), lang);
 </BaseLayout>
 
 <style>
-  .rss {
-    margin: var(--s-3) 0 0;
-    font-family: var(--f-mono);
-    font-size: 11px;
-  }
   .posts {
     padding-bottom: var(--s-8);
   }

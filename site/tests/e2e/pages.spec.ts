@@ -105,6 +105,7 @@ test('blog filter chips link to tag pages and mark the active tag', async ({ pag
   await page.goto('/fr/blog/tags/ci-cd/');
   const filters = page.getByRole('navigation', { name: 'Filtrer par tag' });
   await expect(filters.locator('a[aria-current="page"]')).toHaveText('CI/CD');
+  await expect(page.locator('h1')).toHaveText('Blog');
   await filters.getByRole('link', { name: 'Tous les tags' }).click();
   await expect(page).toHaveURL(/\/fr\/blog\/$/);
 });
