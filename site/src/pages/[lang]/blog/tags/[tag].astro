@@ -27,7 +27,6 @@ export async function getStaticPaths() {
     return [...labels].map(([tag, label]) => ({
       params: { lang, tag },
       props: {
-        label,
         posts: postsWithTag(posts, tag),
         tags: known.some((k) => k.slug === tag) ? known : [...known, { slug: tag, label }],
       },
@@ -37,19 +36,18 @@ export async function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const { tag } = Astro.params;
-const { label, posts, tags } = Astro.props;
+const { posts, tags } = Astro.props;
 const t = useTranslations(lang);
-const heading = t('blog.tagged').replace('{tag}', label);
 ---
 
 <BaseLayout
-  title={`${heading} | ${t('site.name')}`}
+  title={`${t('nav.blog')} | ${t('site.name')}`}
   description={t('blog.description')}
   lang={lang}
   hreflangs={posts.length === 0 ? {} : undefined}
   noindex={posts.length === 0}
 >
-  <PageHead kicker={t('page.kicker.blog')} title={heading} compact />
+  <PageHead kicker={t('page.kicker.blog')} title={t('nav.blog')} lede={t('blog.lede')} />
   <TagFilter lang={lang} tags={tags} current={tag} />
   <div class="posts">
     {posts.length === 0 ? (

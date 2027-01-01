@@ -14,15 +14,15 @@ const t = useTranslations(lang);
 ---
 
 {tags.length > 0 && (
-  <nav class="filters" aria-label={t('blog.filterLabel')}>
+  <nav class="filters" data-index={`/${lang}/blog/`} aria-label={t('blog.filterLabel')}>
     <ul>
-      <li>
+      <li data-slug="">
         <Tag href={`/${lang}/blog/`} current={current === undefined}>
           {t('blog.allTags')}
         </Tag>
       </li>
       {tags.map(({ slug, label }) => (
-        <li>
+        <li data-slug={slug}>
           <Tag href={`/${lang}/blog/tags/${slug}/`} current={slug === current}>
             {label}
           </Tag>
@@ -31,6 +31,57 @@ const t = useTranslations(lang);
     </ul>
   </nav>
 )}
+
+<script>
+  // Progressive enhancement: without JS each chip stays a link to its single-tag page.
+  const nav = document.querySelector<HTMLElement>('nav.filters');
+  if (nav) {
+    const index = nav.dataset.index ?? '';
+    const onIndex = location.pathname === index;
+    const chips = [...nav.querySelectorAll<HTMLElement>('li[data-slug]')].map((li) => ({
+      slug: li.dataset.slug ?? '',
+      link: li.querySelector('a')!,
+    }));
+    const requested = new URLSearchParams(location.search).get('tags')?.split(',') ?? [];
+    const selected = new Set(
+      chips
+        .filter(({ slug, link }) =>
+          onIndex ? requested.includes(slug) : link.hasAttribute('aria-current'),
+        )
+        .map(({ slug }) => slug)
+        .filter(Boolean),
+    );
+
+    // A post shows when it carries at least one of the selected tags.
+    const apply = () => {
+      for (const { slug, link } of chips) {
+        const on = slug ? selected.has(slug) : selected.size === 0;
+        link.classList.toggle('current', on);
+        if (on) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      }
+      for (const post of document.querySelectorAll<HTMLElement>('[data-tags]')) {
+        const tags = post.dataset.tags?.split(' ') ?? [];
+        post.hidden = selected.size > 0 && !tags.some((tag) => selected.has(tag));
+      }
+    };
+
+    for (const { slug, link } of chips) {
+      link.addEventListener('click', (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (!slug) selected.clear();
+        else if (!selected.delete(slug)) selected.add(slug);
+        const url = selected.size ? `${index}?tags=${[...selected].join(',')}` : index;
+        // A tag page only holds its own posts: combining tags needs the full list.
+        if (!onIndex) return location.assign(url);
+        history.replaceState(null, '', url);
+        apply();
+      });
+    }
+    if (onIndex) apply();
+  }
+</script>
 
 <style>
   .filters {

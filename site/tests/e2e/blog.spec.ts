@@ -123,3 +123,40 @@ test('a fallback article declares the shown language to social networks', async 
   await page.goto('/fr/blog/bienvenue/');
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'fr_FR');
 });
+
+test('several tags can be selected and show the posts carrying any of them', async ({ page }) => {
+  await page.goto('/fr/blog/');
+  const filters = page.getByRole('navigation', { name: 'Filtrer par tag' });
+  const chips = filters.locator('li[data-slug]:not([data-slug=""])');
+  const [first, second] = await chips.evaluateAll((els) =>
+    els.map((el) => el.getAttribute('data-slug')!),
+  );
+  const matching = await page.locator('article').evaluateAll(
+    (els, tags) =>
+      els.filter((el) =>
+        el
+          .getAttribute('data-tags')!
+          .split(' ')
+          .some((t) => tags.includes(t)),
+      ).length,
+    [first, second],
+  );
+  await chips.nth(0).locator('a').click();
+  await chips.nth(1).locator('a').click();
+  await expect(filters.locator('a[aria-current]')).toHaveCount(2);
+  await expect(page).toHaveURL(`/fr/blog/?tags=${first},${second}`);
+  await expect(page.locator('article:visible')).toHaveCount(matching);
+  await page.reload();
+  await expect(filters.locator('a[aria-current]')).toHaveCount(2);
+  await filters.getByRole('link', { name: 'Tous les tags' }).click();
+  await expect(page).toHaveURL('/fr/blog/');
+  await expect(page.locator('article:visible')).toHaveCount(await page.locator('article').count());
+});
+
+test('picking a second tag from a tag page combines both on the blog index', async ({ page }) => {
+  await page.goto('/fr/blog/tags/ci-cd/');
+  const filters = page.getByRole('navigation', { name: 'Filtrer par tag' });
+  await filters.locator('li:not([data-slug="ci-cd"]):not([data-slug=""]) a').first().click();
+  await expect(page).toHaveURL(/\/fr\/blog\/\?tags=ci-cd,/);
+  await expect(filters.locator('a[aria-current]')).toHaveCount(2);
+});

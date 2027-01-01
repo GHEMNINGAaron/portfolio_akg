@@ -4,6 +4,7 @@ import { useTranslations } from '../i18n/utils';
 import { formatMonthYear, toIsoMonth } from '../lib/format-date';
 import type { PostRef } from '../lib/blog';
 import { readingTime } from '../lib/reading-time';
+import { slugifyTag } from '../lib/tags';
 import TagList from './TagList.astro';
 
 interface Props {
@@ -19,7 +20,7 @@ const minutes = readingTime(body ?? '');
 const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
 ---
 
-<article class="post">
+<article class="post" data-tags={data.tags.map(slugifyTag).join(' ')}>
   <time datetime={toIsoMonth(data.pubDate)}>{formatMonthYear(data.pubDate, lang)}</time>
   <div>
     <Heading lang={post.lang}>
@@ -42,6 +43,10 @@ const Heading = `h${headingLevel}` as 'h2' | 'h3' | 'h4';
     align-items: baseline;
     padding: var(--s-5) 0;
     border-top: 1px solid var(--line);
+  }
+  /* `display: grid` would otherwise beat the `hidden` attribute set by the tag filter. */
+  .post[hidden] {
+    display: none;
   }
   .post:last-child {
     border-bottom: 1px solid var(--line);

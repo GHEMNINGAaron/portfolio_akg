@@ -1,5 +1,4 @@
 ---
-import { getEntry } from 'astro:content';
 import type { Lang } from '../i18n/config';
 import { useTranslations } from '../i18n/utils';
 import deploy from '../data/last-deploy.json';
@@ -8,17 +7,11 @@ interface Props {
   lang: Lang;
 }
 const t = useTranslations(Astro.props.lang);
-const profile = await getEntry('profile', 'main');
-if (!profile) throw new Error('Missing profile entry "main"');
 ---
 
 <footer class="in site-footer">
   <p>
-    <span>
-      © {new Date().getFullYear()} {t('site.name')}
-    </span>
-    <span aria-hidden="true">·</span>
-    <a href={profile.data.links.repo}>{t('footer.source')}</a>
+    © {new Date().getFullYear()} {t('site.name')}
   </p>
   <p>
     {t('footer.build')} <b>{deploy.sha}</b>
@@ -42,9 +35,6 @@ if (!profile) throw new Error('Missing profile entry "main"');
     flex-wrap: wrap;
     gap: var(--s-2);
     margin: 0;
-  }
-  a {
-    color: var(--ink);
   }
   b {
     color: var(--ok);
