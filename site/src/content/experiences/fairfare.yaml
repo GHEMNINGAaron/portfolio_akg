@@ -1,0 +1,32 @@
+company: FairFare
+role:
+  fr: Ingénieur DevOps / DevSecOps (freelance)
+  en: DevOps / DevSecOps Engineer (freelance)
+location:
+  fr: Télétravail
+  en: Remote
+start: 2026-09-01
+summary:
+  fr: Plateforme SaaS multi-tenant de gestion de voyages d'affaires (Django, PostgreSQL, Redis, Celery). Dépôt partagé entre plusieurs développeurs et DevOps.
+  en: Multi-tenant SaaS platform for business travel management (Django, PostgreSQL, Redis, Celery). Repository shared by several developers and DevOps engineers.
+highlights:
+  - fr: "Mis en place un scan DAST authentifié (OWASP ZAP) dans GitHub Actions, avec garde-fous contre les réservations et paiements réels. Premier scan complet sur l'environnement de dev : aucune vulnérabilité élevée."
+    en: 'Set up an authenticated DAST scan (OWASP ZAP) in GitHub Actions, with safeguards against real bookings and payments. First full scan of the dev environment: no high-severity vulnerabilities.'
+  - fr: Rendu bloquant le scan Trivy des images Docker et étendu aux pull requests.
+    en: Made the Trivy scan of Docker images blocking and extended it to pull requests.
+  - fr: 'Remis en service SonarQube : sauvegarde, migration de la base, version épinglée et Quality Gate centrée sur la sécurité et la fiabilité.'
+    en: 'Brought SonarQube back into service: backup, database migration, pinned version and a Quality Gate focused on security and reliability.'
+  - fr: "Fiabilisé l'alerting Prometheus/Grafana (11 règles) : faux positifs supprimés, angles morts couverts sur PostgreSQL, Redis, Celery et staging."
+    en: 'Made Prometheus/Grafana alerting reliable (11 rules): removed false positives and closed blind spots on PostgreSQL, Redis, Celery and staging.'
+  - fr: Corrigé les métriques applicatives, faussées par l'exécution sur plusieurs workers Gunicorn.
+    en: Fixed application metrics that were skewed by running on several Gunicorn workers.
+  - fr: Mis en place des notifications Discord claires, avec action à mener et lien vers le tableau de bord.
+    en: Introduced clear Discord notifications stating the action to take, with a link to the dashboard.
+  - fr: "Audité l'infrastructure et rédigé la documentation technique : hébergement, CI/CD, supervision, continuité."
+    en: 'Audited the infrastructure and wrote the technical documentation: hosting, CI/CD, monitoring and continuity.'
+  - fr: 'Conçu la mise en production : serveur dédié, sauvegardes PostgreSQL chiffrées sur AWS S3 (objectifs : RPO 5 min, RTO 4 h), secrets centralisés dans AWS Parameter Store.'
+    en: 'Designed the production setup: dedicated server, encrypted PostgreSQL backups on AWS S3 (targets: 5 min RPO, 4 h RTO) and secrets centralised in AWS Parameter Store.'
+  - fr: Réalisé une analyse préliminaire des écarts avec NIS2 et DORA.
+    en: Carried out a preliminary NIS2 and DORA gap analysis.
+stack: [GitHub Actions, Docker Compose, Traefik, Linux, PostgreSQL, Redis, Celery, Prometheus, Grafana, Loki, OWASP ZAP, Trivy, SonarQube, AWS (conception), Python, Bash]
+order: 0
