@@ -53,7 +53,7 @@ site/                    projet Astro
                          certifications (YAML) et blog/<slug>/{fr,en}.md
   src/i18n/ui.ts         tous les textes d'interface
   src/data/              last-deploy.json (bandeau du pipeline, régénéré à chaque déploiement)
-  public/cv/             PDF des CV (non versionnés, voir docs/PUBLISHING.md)
+  public/cv/             PDF des CV (sans numéro de téléphone, voir docs/PUBLISHING.md)
   tests/                 unitaires, e2e, fixtures de test
 infra/
   bootstrap/             état Terraform, fournisseur OIDC GitHub, rôles IAM (appliqué une fois, en local)

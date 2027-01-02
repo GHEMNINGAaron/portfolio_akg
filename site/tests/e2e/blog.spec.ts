@@ -160,3 +160,11 @@ test('picking a second tag from a tag page combines both on the blog index', asy
   await expect(page).toHaveURL(/\/fr\/blog\/\?tags=ci-cd,/);
   await expect(filters.locator('a[aria-current]')).toHaveCount(2);
 });
+
+test('on narrow screens the table of contents sits above the text', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/fr/blog/bienvenue/');
+  const toc = (await page.locator('nav.toc').boundingBox())!;
+  const body = (await page.locator('.layout .body').boundingBox())!;
+  expect(toc.y + toc.height).toBeLessThanOrEqual(body.y);
+});

@@ -277,6 +277,10 @@ const canonicalUrl = new URL(canonicalPath, Astro.site).href;
       position: static;
       grid-column: 1;
     }
+    /* The contents list takes the first row: move the text below it. */
+    .has-toc .body {
+      grid-row: 2;
+    }
     .toc ol {
       flex-direction: row;
       flex-wrap: wrap;

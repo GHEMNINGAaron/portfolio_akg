@@ -1,6 +1,6 @@
 # Publier sur le site
 
-Tout passe par une pull request vers `master`, que tu fusionnes toi-même quand la CI est verte. Après la fusion, le site est en ligne en 3 à 5 minutes (le déploiement attend ta validation si l'infrastructure change : environnement `production`).
+Tout passe par une pull request vers `master`, que tu fusionnes toi-même quand la CI est verte. La fusion ne déploie rien : lance ensuite le déploiement à la main (GitHub, Actions, Deploy, « Run workflow » sur `master`, ou `gh workflow run deploy.yml`, en décochant `apply_infra` pour ne publier que le contenu). Le site est en ligne en 3 à 5 minutes (le déploiement attend ta validation si l'infrastructure change : environnement `production`).
 
 Les commandes `pnpm` se lancent depuis `site/`, les commandes `git` depuis la racine du dépôt : chaque bloc de code indique son répertoire.
 
@@ -30,7 +30,7 @@ Les commandes `pnpm` se lancent depuis `site/`, les commandes `git` depuis la ra
    git push -u origin post/mon-titre
    ```
 
-   Attends la CI verte, puis fusionne.
+   Attends la CI verte, fusionne, puis lance le déploiement : `gh workflow run deploy.yml -f apply_infra=false`.
 
 ## Un article dans une seule langue
 
