@@ -47,13 +47,13 @@ jobs:
           for name in AWS_PLAN_ROLE_ARN TF_STATE_BUCKET DOMAIN_NAME SITE_BUCKET BUDGET_EMAIL; do
             if [ -z "${!name}" ]; then echo "::error::repository variable $name is not set"; exit 1; fi
           done
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
           terraform_version: 1.17.1
           terraform_wrapper: false
-      - uses: terraform-linters/setup-tflint@v6
-      - uses: aws-actions/configure-aws-credentials@v6
+      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
           aws-region: eu-west-3
@@ -68,7 +68,7 @@ jobs:
           tflint --chdir=infra/main --config=../.tflint.hcl --init
           tflint --chdir=infra/main --config=../.tflint.hcl
       - name: trivy config
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: config
           scan-ref: infra/main
@@ -76,10 +76,15 @@ jobs:
           severity: HIGH,CRITICAL
       # -lock=false: the plan role cannot write the lockfile object in the state bucket.
       - name: terraform plan
-        run: terraform -chdir=infra/main plan -no-color -input=false -lock=false 2>&1 | tee "$RUNNER_TEMP/plan.txt"
+        # The repository is public, so are this log and the comment: only resource actions, summary and errors, IDs masked.
+        run: |
+          rc=0
+          terraform -chdir=infra/main plan -no-color -input=false -lock=false > "$RUNNER_TEMP/plan.full" 2>&1 || rc=$?
+          { grep -E '^(  # |Plan:|No changes|Error|Warning|│)' "$RUNNER_TEMP/plan.full" || true; } | sed -E 's/arn:aws[^ \",]+/arn:***/g; s/[0-9]{12}/***/g; s/ *\[id=[^]]*\]//g' | tee "$RUNNER_TEMP/plan.txt"
+          exit "$rc"
       - name: Publish plan as a pull request comment
         if: ${{ !cancelled() }}
-        uses: actions/github-script@v9
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           PLAN_FILE: ${{ runner.temp }}/plan.txt
         with:
