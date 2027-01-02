@@ -104,4 +104,4 @@ Le domaine `aaron-ghemning.cloud` est chez GoDaddy (vérifier le prix de renouve
 8. **En-têtes de sécurité** : `curl -sI https://aaron-ghemning.cloud/fr/` montre HSTS, CSP, `x-content-type-options`, `referrer-policy`.
 9. **Mesure d'audience** (si activée) : un hit apparaît dans Umami, sans cookie (onglet Application des outils de développement : aucun cookie) et sans erreur CSP.
 10. **CV** : les deux liens de CV répondent `200` (une fois les PDF déposés).
-11. **Test éditorial** : publier un vrai article en suivant uniquement [PUBLISHING.md](PUBLISHING.md) ; il doit être en ligne en moins de 5 minutes après la fusion.
+11. **Test éditorial** : publier un vrai article en suivant uniquement [PUBLISHING.md](PUBLISHING.md) ; il doit être en ligne en moins de 5 minutes après le lancement du déploiement.
